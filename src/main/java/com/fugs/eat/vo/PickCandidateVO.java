@@ -20,6 +20,8 @@ public class PickCandidateVO implements Serializable {
     private String stallName;
     private Integer floorNo;
     private String canteenName;
+    private Long stallId;
+    private String stallCategory;
 
     public Long getId() {
         return id;
@@ -99,5 +101,21 @@ public class PickCandidateVO implements Serializable {
 
     public void setCanteenName(String canteenName) {
         this.canteenName = canteenName;
+    }
+
+    public Long getStallId() {
+        return stallId;
+    }
+
+    public void setStallId(Long stallId) {
+        this.stallId = stallId;
+    }
+
+    public String getStallCategory() {
+        return stallCategory;
+    }
+
+    public void setStallCategory(String stallCategory) {
+        this.stallCategory = stallCategory;
     }
 }

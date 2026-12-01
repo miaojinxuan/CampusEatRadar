@@ -184,7 +184,8 @@
     <!-- 摇一摇候选：先按条件收敛（meal_type=5 视为通用餐次），excludeIds 用于「再摇一次」去重；排序交给 Java 加权轮盘。 -->
     <select id="selectPickCandidates" resultType="com.fugs.eat.vo.PickCandidateVO">
         SELECT d.id, d.name, d.price, d.bayes_score, d.score_cnt, d.pick_cnt, d.image_url,
-               s.name AS stall_name, s.floor_no, c.name AS canteen_name
+               d.stall_id, s.name AS stall_name, s.floor_no, s.category AS stall_category,
+               c.name AS canteen_name
         FROM dish d
         JOIN stall s ON s.id = d.stall_id
         JOIN canteen c ON c.id = s.canteen_id

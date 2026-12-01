@@ -1,5 +1,7 @@
 package com.fugs.eat.service.impl;
 
+import com.fugs.eat.algorithm.PickDiversity;
+import com.fugs.eat.algorithm.PickType;
 import com.fugs.eat.algorithm.WeightedRandom;
 import com.fugs.eat.common.enums.MealTypeEnum;
 import com.fugs.eat.common.exception.BusinessException;
@@ -12,6 +14,7 @@ import com.fugs.eat.service.PickService;
 import com.fugs.eat.service.TasteProfileService;
 import com.fugs.eat.vo.LoginUserVO;
 import com.fugs.eat.vo.PickCandidateVO;
+import com.fugs.eat.vo.PickHistoryItem;
 import com.fugs.eat.vo.PickResultVO;
 import com.fugs.eat.vo.TodayPickVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +28,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -60,6 +64,9 @@ public class PickServiceImpl implements PickService {
 
     @Autowired
     private TasteProfileService tasteProfileService;
+
+    @Autowired
+    private PickHistoryStore pickHistoryStore;
 
     @Value("${pick.rate-limit-per-minute:30}")
     private int rateLimitPerMinute;
@@ -115,7 +122,13 @@ public class PickServiceImpl implements PickService {
             throw new BusinessException("没有符合条件的菜品，换个食堂或预算再试一次");
         }
 
-        PickCandidateVO chosen = WeightedRandom.pick(candidates, this::weight);
+        int hour = LocalTime.now().getHour();
+        List<PickHistoryItem> history = pickHistoryStore.recent(user.getId());
+        List<PickCandidateVO> diversified = PickDiversity.hardFilter(candidates, history);
+        PickCandidateVO chosen = choose(diversified, history, hour);
+        if (chosen == null) {
+            chosen = WeightedRandom.pick(candidates, this::weight);
+        }
         if (chosen == null) {
             throw new BusinessException("这次没摇出来，再点一次试试");
         }
@@ -140,6 +153,9 @@ public class PickServiceImpl implements PickService {
         }
 
         dishMapper.increasePickCnt(chosen.getId());
+        PickType chosenType = PickDiversity.typeOf(chosen);
+        pickHistoryStore.record(user.getId(), new PickHistoryItem(
+                chosenType, chosen.getId(), chosen.getStallId(), mealType));
 
         PickResultVO vo = new PickResultVO();
         vo.setPickId(log.getId());
@@ -159,6 +175,10 @@ public class PickServiceImpl implements PickService {
         vo.setEaten(0);
         vo.setFeedback(0);
         decorate(vo);
+        if (!history.isEmpty() && history.get(0).getType() != chosenType) {
+            vo.setReason("刚摇过" + history.get(0).getType().getLabel()
+                    + "，这次换" + chosenType.getLabel() + " · " + vo.getReason());
+        }
         return vo;
     }
 
@@ -229,6 +249,35 @@ public class PickServiceImpl implements PickService {
             throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "记录不存在");
         }
         pickLogMapper.updateFeedback(pickId, user.getId(), feedback);
+    }
+
+    /**
+     * 先按类型轮盘选大类，再在大类内按菜品权重选具体菜。
+     * 类型权重取该类型内最高菜品权重，避免菜多的类型天然垄断。
+     */
+    private PickCandidateVO choose(List<PickCandidateVO> candidates,
+                                   List<PickHistoryItem> history, int hour) {
+        if (candidates == null || candidates.isEmpty()) {
+            return null;
+        }
+        Map<PickType, List<PickCandidateVO>> groups = new LinkedHashMap<>();
+        for (PickCandidateVO candidate : candidates) {
+            groups.computeIfAbsent(PickDiversity.typeOf(candidate), k -> new ArrayList<>()).add(candidate);
+        }
+        List<PickType> types = new ArrayList<>(groups.keySet());
+        PickType chosenType = WeightedRandom.pick(types, type -> {
+            double max = 0;
+            for (PickCandidateVO candidate : groups.get(type)) {
+                max = Math.max(max, weight(candidate));
+            }
+            return max * PickDiversity.typePenalty(type, history, hour);
+        });
+        if (chosenType == null) {
+            return null;
+        }
+        List<PickCandidateVO> pool = groups.get(chosenType);
+        return WeightedRandom.pick(pool,
+                candidate -> weight(candidate) * PickDiversity.dishPenalty(candidate, history));
     }
 
     /**
