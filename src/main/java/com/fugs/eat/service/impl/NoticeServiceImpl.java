@@ -62,6 +62,17 @@ public class NoticeServiceImpl implements NoticeService {
     }
 
     @Override
+    public NoticeVO publishedDetail(Integer id) {
+        NoticeVO notice = id == null ? null : noticeMapper.selectPublishedById(id);
+        if (notice == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "公告不存在或已下线");
+        }
+        int type = notice.getType() == null ? 1 : notice.getType();
+        notice.setTypeDesc(type >= 1 && type <= 3 ? TYPE_DESC[type - 1] : "公告");
+        return notice;
+    }
+
+    @Override
     public SysNotice get(Integer id) {
         SysNotice notice = id == null ? null : noticeMapper.selectById(id);
         if (notice == null) {

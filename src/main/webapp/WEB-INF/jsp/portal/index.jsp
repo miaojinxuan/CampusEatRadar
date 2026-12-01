@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>福工商干饭雷达</title>
-    <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261202b">
 </head>
 <body>
 
@@ -70,24 +70,45 @@
             <p class="hero-note">菜品浏览与筛选已上线；摇一摇、评价、收藏按模块逐步接入。</p>
         </div>
 
-        <aside class="hero-card" id="pick" aria-label="今日食签示例">
-            <div class="dish-cover">
-                <span class="dish-tag">今日食签</span>
-                <span class="dish-name">香锅鸡</span>
-            </div>
-            <div class="hero-card-body">
-                <div class="meta-row">
-                    <span>二食堂 · 三楼</span>
-                    <span class="score">4.7</span>
-                </div>
-                <p>口碑 4.7，12 元，今天还没吃过。</p>
-                <div class="chip-row">
-                    <span class="chip">微辣</span>
-                    <span class="chip">出餐快</span>
-                    <span class="chip">分量足</span>
-                </div>
-            </div>
-        </aside>
+        <article class="hero-card" id="pick">
+            <c:choose>
+                <c:when test="${not empty todayDish}">
+                    <div class="dish-cover">
+                        <span class="dish-tag">今日食签</span>
+                        <span class="dish-name"><c:out value="${todayDish.name}"/></span>
+                        <a class="btn btn-primary btn-sm hero-cover-cta"
+                           href="${ctx}/dish/${todayDish.id}?from=home">查看详情</a>
+                    </div>
+                    <div class="hero-card-body">
+                        <div class="meta-row">
+                            <span><c:out value="${todayDish.canteenName}"/><c:if test="${not empty todayDish.floorNo}"> · ${todayDish.floorNo} 楼</c:if></span>
+                            <span class="score">${empty todayDish.avgScore ? '暂无评分' : todayDish.avgScore}</span>
+                        </div>
+                        <p>${todayDish.price} 元 · 已有 ${todayDish.scoreCnt} 条评价</p>
+                        <div class="chip-row">
+                            <c:if test="${todayDish.spicyLevel > 0}">
+                                <span class="chip"><c:out value="${todayDish.spicyDesc}"/></span>
+                            </c:if>
+                            <c:forEach items="${fn:split(todayDish.tags, ',')}" var="tag">
+                                <c:if test="${not empty fn:trim(tag)}">
+                                    <span class="chip"><c:out value="${fn:trim(tag)}"/></span>
+                                </c:if>
+                            </c:forEach>
+                        </div>
+                    </div>
+                </c:when>
+                <c:otherwise>
+                    <div class="dish-cover">
+                        <span class="dish-tag">今日食签</span>
+                        <span class="dish-name">今天吃什么？</span>
+                        <a class="btn btn-primary btn-sm hero-cover-cta" href="${ctx}/dishes">去逛菜品</a>
+                    </div>
+                    <div class="hero-card-body">
+                        <p>今天还没有食签，去菜品里逛逛。</p>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </article>
     </section>
 
     <c:if test="${not empty notices}">
@@ -99,10 +120,13 @@
             <ul class="notice-list">
                 <c:forEach items="${notices}" var="notice">
                     <li>
-                        <span class="chip"><c:out value="${notice.typeDesc}"/></span>
-                        <strong><c:out value="${notice.title}"/></strong>
-                        <span class="notice-text"><c:out value="${notice.content}"/></span>
-                        <time class="muted"><c:out value="${notice.createTime}"/></time>
+                        <a class="notice-item" href="${ctx}/notice/${notice.id}"
+                           aria-label="查看公告：${fn:escapeXml(notice.title)}">
+                            <span class="chip"><c:out value="${notice.typeDesc}"/></span>
+                            <strong><c:out value="${notice.title}"/></strong>
+                            <span class="notice-text"><c:out value="${notice.content}"/></span>
+                            <time class="muted"><c:out value="${notice.createTime}"/></time>
+                        </a>
                     </li>
                 </c:forEach>
             </ul>
@@ -111,16 +135,25 @@
 
     <section class="container stats" id="stats" aria-label="平台数据">
         <div class="stat">
-            <strong>4</strong>
-            <span>个食堂，覆盖生活区</span>
+            <div class="stat-main">
+                <strong>${canteenCount}</strong>
+                <span>个食堂，覆盖生活区</span>
+            </div>
+            <a class="btn btn-primary btn-sm" href="${ctx}/dishes">看菜品</a>
         </div>
         <div class="stat">
-            <strong>17</strong>
-            <span>个档口，按楼层整理</span>
+            <div class="stat-main">
+                <strong>${stallCount}</strong>
+                <span>个档口，按楼层整理</span>
+            </div>
+            <a class="btn btn-primary btn-sm" href="${ctx}/dishes">看档口</a>
         </div>
         <div class="stat">
-            <strong>40+</strong>
-            <span>道菜，持续补充评价</span>
+            <div class="stat-main">
+                <strong>${dishCount}</strong>
+                <span>道菜，持续补充评价</span>
+            </div>
+            <a class="btn btn-primary btn-sm" href="${ctx}/ranks">看榜单</a>
         </div>
     </section>
 
@@ -169,16 +202,25 @@
                 <div class="feature-icon">摇</div>
                 <h3>摇一摇，别纠结</h3>
                 <p>按口碑、价格和近期吃过做加权，不是纯随机，也不会天天推同一家。</p>
+                <div class="feature-actions">
+                    <a class="btn btn-primary btn-sm" href="${ctx}/pick">去摇一摇</a>
+                </div>
             </article>
             <article class="feature">
                 <div class="feature-icon">榜</div>
                 <h3>榜单看口碑，不看广告</h3>
                 <p>贝叶斯加权 + 时间衰减，新店有冷启动，老店也不能一直吃老本。</p>
+                <div class="feature-actions">
+                    <a class="btn btn-primary btn-sm" href="${ctx}/ranks">去看榜单</a>
+                </div>
             </article>
             <article class="feature">
                 <div class="feature-icon">评</div>
                 <h3>评价能追、能改、能申诉</h3>
                 <p>审核状态可见，删除可撤销，档口可回复。差评不是一锤子买卖。</p>
+                <div class="feature-actions">
+                    <a class="btn btn-primary btn-sm" href="${ctx}/review/mine">去我的评价</a>
+                </div>
             </article>
         </div>
     </section>

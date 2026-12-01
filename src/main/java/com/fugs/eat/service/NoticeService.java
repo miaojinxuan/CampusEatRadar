@@ -13,6 +13,9 @@ public interface NoticeService {
     /** 前台首页展示：仅已发布，最多 limit 条。 */
     List<NoticeVO> published(int limit);
 
+    /** 前台公告详情：仅已发布，未发布/不存在抛 404 业务异常。 */
+    NoticeVO publishedDetail(Integer id);
+
     SysNotice get(Integer id);
 
     /** id 为空新增，否则更新。 */

@@ -63,6 +63,8 @@
             <!-- M4 榜单与规则页公开 -->
             <mvc:exclude-mapping path="/ranks"/>
             <mvc:exclude-mapping path="/rank/**"/>
+            <!-- 前台公告详情公开 -->
+            <mvc:exclude-mapping path="/notice/**"/>
             <mvc:exclude-mapping path="/api/canteens"/>
             <mvc:exclude-mapping path="/api/stalls"/>
             <mvc:exclude-mapping path="/upload/**"/>

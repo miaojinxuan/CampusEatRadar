@@ -10,6 +10,8 @@ public interface SysNoticeMapper {
 
     List<NoticeVO> selectAll();
 
+    NoticeVO selectPublishedById(@Param("id") Integer id);
+
     SysNotice selectById(@Param("id") Integer id);
 
     int insert(SysNotice notice);
