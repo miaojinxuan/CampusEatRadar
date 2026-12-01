@@ -29,6 +29,8 @@ public class DishCardVO implements Serializable {
     private Integer floorNo;
     private Integer status;
     private String statusDesc;
+    /** 当前登录用户是否已收藏；列表页直接渲染心形，未登录恒为 false。 */
+    private boolean favorited;
 
     public Long getId() {
         return id;
@@ -180,5 +182,13 @@ public class DishCardVO implements Serializable {
 
     public void setStatusDesc(String statusDesc) {
         this.statusDesc = statusDesc;
+    }
+
+    public boolean isFavorited() {
+        return favorited;
+    }
+
+    public void setFavorited(boolean favorited) {
+        this.favorited = favorited;
     }
 }

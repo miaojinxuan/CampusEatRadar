@@ -21,6 +21,9 @@
         <nav class="nav-links" aria-label="主导航">
             <a href="${ctx}/">首页</a>
             <a href="${ctx}/dishes">菜品</a>
+            <c:if test="${not empty sessionScope.loginUser}">
+                <a href="${ctx}/user/favorites">我的收藏</a>
+            </c:if>
             <a href="${ctx}/ranks">榜单</a>
             <a href="${ctx}/pick">摇一摇</a>
             <a href="${ctx}/spots">宝藏</a>

@@ -1,7 +1,9 @@
 package com.fugs.eat.service.impl;
 
 import com.fugs.eat.common.exception.BusinessException;
+import com.fugs.eat.common.result.PageResult;
 import com.fugs.eat.common.result.ResultCode;
+import com.fugs.eat.converter.DishConverter;
 import com.fugs.eat.entity.Dish;
 import com.fugs.eat.entity.Favorite;
 import com.fugs.eat.mapper.DishMapper;
@@ -10,11 +12,17 @@ import com.fugs.eat.service.FavoriteService;
 import com.fugs.eat.service.TasteProfileService;
 import com.fugs.eat.vo.DishCardVO;
 import com.fugs.eat.vo.LoginUserVO;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 菜品收藏服务。
@@ -77,5 +85,30 @@ public class FavoriteServiceImpl implements FavoriteService {
     @Override
     public List<DishCardVO> list(Long userId) {
         return favoriteMapper.selectDishesByUser(userId);
+    }
+
+    @Override
+    public Set<Long> favoritedIds(Long userId, List<Long> dishIds) {
+        if (userId == null || dishIds == null || dishIds.isEmpty()) {
+            return Collections.emptySet();
+        }
+        return new HashSet<>(favoriteMapper.selectFavoritedDishIds(userId, dishIds));
+    }
+
+    /** 收藏页分页：复用收藏列表 SQL，按收藏时间倒序；每页 20 条。 */
+    @Override
+    public PageResult<DishCardVO> page(Long userId, int pageNum) {
+        int safePage = Math.max(pageNum, 1);
+        int pageSize = 20;
+        PageHelper.startPage(safePage, pageSize);
+        List<DishCardVO> rows = favoriteMapper.selectDishesByUser(userId);
+        PageInfo<DishCardVO> pageInfo = new PageInfo<>(rows);
+
+        List<DishCardVO> list = new ArrayList<>(rows.size());
+        for (DishCardVO row : rows) {
+            row.setFavorited(true);
+            list.add(DishConverter.decorate(row));
+        }
+        return PageResult.of(pageInfo.getTotal(), safePage, pageSize, list);
     }
 }

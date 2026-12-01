@@ -19,4 +19,8 @@ public interface FavoriteMapper {
 
     /** 收藏列表直接复用菜品卡片 VO，按收藏时间倒序。 */
     List<DishCardVO> selectDishesByUser(@Param("userId") Long userId);
+
+    /** 批量查询当前用户已收藏的菜品 ID，列表页一次 IN 查询避免 N+1。 */
+    List<Long> selectFavoritedDishIds(@Param("userId") Long userId,
+                                      @Param("dishIds") List<Long> dishIds);
 }

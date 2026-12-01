@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>菜品 · 福工商干饭雷达</title>
-    <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261202">
 </head>
 <body data-ctx="${ctx}">
 
@@ -21,6 +21,9 @@
         <nav class="nav-links" aria-label="主导航">
             <a href="${ctx}/">首页</a>
             <a href="${ctx}/dishes">菜品</a>
+            <c:if test="${not empty sessionScope.loginUser}">
+                <a href="${ctx}/user/favorites">我的收藏</a>
+            </c:if>
             <a href="${ctx}/ranks">榜单</a>
             <a href="${ctx}/pick">摇一摇</a>
         </nav>
@@ -150,52 +153,73 @@
         <c:otherwise>
             <div class="dish-grid">
                 <c:forEach items="${page.list}" var="dish">
-                    <a class="dish-card" href="${ctx}/dish/${dish.id}">
-                        <div class="dish-thumb">
-                            <c:choose>
-                                <c:when test="${not empty dish.imageUrl}">
-                                    <img src="${ctx}${dish.imageUrl}" alt="${fn:escapeXml(dish.name)}" loading="lazy">
-                                </c:when>
-                                <c:otherwise>
-                                    <span class="thumb-char">${fn:substring(dish.name, 0, 1)}</span>
-                                </c:otherwise>
-                            </c:choose>
-                            <c:if test="${dish.status == 2}">
-                                <span class="soldout">售罄</span>
-                            </c:if>
-                        </div>
-                        <div class="dish-body">
-                            <div class="dish-title">
-                                <h3><c:out value="${dish.name}"/></h3>
-                                <span class="price">&yen;${dish.price}</span>
-                            </div>
-                            <p class="dish-loc">
-                                <c:out value="${dish.canteenName}"/> · ${dish.floorNo}F · <c:out value="${dish.stallName}"/>
-                            </p>
-                            <div class="chip-row">
-                                <c:if test="${dish.spicyLevel > 0}">
-                                    <span class="chip chip-spicy"><c:out value="${dish.spicyDesc}"/></span>
-                                </c:if>
-                                <span class="chip"><c:out value="${dish.mealTypeDesc}"/></span>
-                                <c:forEach items="${fn:split(dish.tags, ',')}" var="tag">
-                                    <c:if test="${not empty fn:trim(tag)}">
-                                        <span class="chip"><c:out value="${fn:trim(tag)}"/></span>
-                                    </c:if>
-                                </c:forEach>
-                            </div>
-                            <div class="dish-score">
+                    <div class="dish-card-wrap">
+                        <a class="dish-card" href="${ctx}/dish/${dish.id}">
+                            <div class="dish-thumb">
                                 <c:choose>
-                                    <c:when test="${empty dish.avgScore}">
-                                        <span class="muted">还没有评价</span>
+                                    <c:when test="${not empty dish.imageUrl}">
+                                        <img src="${ctx}${dish.imageUrl}" alt="${fn:escapeXml(dish.name)}" loading="lazy">
                                     </c:when>
                                     <c:otherwise>
-                                        <strong>${dish.avgScore}</strong>
-                                        <span class="muted">${dish.scoreCnt} 条评价</span>
+                                        <span class="thumb-char">${fn:substring(dish.name, 0, 1)}</span>
                                     </c:otherwise>
                                 </c:choose>
+                                <c:if test="${dish.status == 2}">
+                                    <span class="soldout soldout-left">售罄</span>
+                                </c:if>
                             </div>
-                        </div>
-                    </a>
+                            <div class="dish-body">
+                                <div class="dish-title">
+                                    <h3><c:out value="${dish.name}"/></h3>
+                                    <span class="price">&yen;${dish.price}</span>
+                                </div>
+                                <p class="dish-loc">
+                                    <c:out value="${dish.canteenName}"/> · ${dish.floorNo}F · <c:out value="${dish.stallName}"/>
+                                </p>
+                                <div class="chip-row">
+                                    <c:if test="${dish.spicyLevel > 0}">
+                                        <span class="chip chip-spicy"><c:out value="${dish.spicyDesc}"/></span>
+                                    </c:if>
+                                    <span class="chip"><c:out value="${dish.mealTypeDesc}"/></span>
+                                    <c:forEach items="${fn:split(dish.tags, ',')}" var="tag">
+                                        <c:if test="${not empty fn:trim(tag)}">
+                                            <span class="chip"><c:out value="${fn:trim(tag)}"/></span>
+                                        </c:if>
+                                    </c:forEach>
+                                </div>
+                                <div class="dish-score">
+                                    <c:choose>
+                                        <c:when test="${empty dish.avgScore}">
+                                            <span class="muted">还没有评价</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <strong>${dish.avgScore}</strong>
+                                            <span class="muted">${dish.scoreCnt} 条评价</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
+                            </div>
+                        </a>
+                        <c:choose>
+                            <c:when test="${not empty sessionScope.loginUser}">
+                                <button class="card-fav${dish.favorited ? ' is-on' : ''}" type="button"
+                                        data-dish-id="${dish.id}" data-ctx="${ctx}"
+                                        data-fav="${dish.favorited ? '1' : '0'}"
+                                        aria-pressed="${dish.favorited ? 'true' : 'false'}"
+                                        aria-label="${dish.favorited ? '取消收藏' : '收藏'}">
+                                    <span aria-hidden="true">&#9829;</span>
+                                </button>
+                            </c:when>
+                            <c:otherwise>
+                                <c:url var="loginToFav" value="/login">
+                                    <c:param name="redirect" value="/dishes"/>
+                                </c:url>
+                                <a class="card-fav card-fav-guest" href="${loginToFav}" aria-label="登录后收藏">
+                                    <span aria-hidden="true">&#9825;</span>
+                                </a>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
                 </c:forEach>
             </div>
 
@@ -246,5 +270,6 @@
 </footer>
 
 <script src="${ctx}/static/js/dish.js" defer></script>
+<script src="${ctx}/static/js/favorite.js?v=20261202" defer></script>
 </body>
 </html>

@@ -24,6 +24,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 /**
  * 前台菜品浏览（学生 / 游客），/dishes 与 /dish/{id} 均已免登录，只读。
@@ -48,13 +51,27 @@ public class DishController {
     private TagService tagService;
 
     @GetMapping("/dishes")
-    public String list(DishQueryDTO query, Model model) {
+    public String list(DishQueryDTO query, Model model, HttpSession session) {
         // 前台永远只看在售（含售罄），不受请求参数控制
         query.setVisibleOnly(true);
         query.setStatus(null);
         query.setPageSize(12);
 
         PageResult<DishCardVO> page = dishService.list(query);
+
+        // 已登录时一次 IN 查询回填收藏状态，避免逐条 isFavorited 造成 N+1
+        LoginUserVO loginUser = (LoginUserVO) session.getAttribute(SessionKey.LOGIN_USER);
+        if (loginUser != null && !page.getList().isEmpty()) {
+            List<Long> dishIds = new ArrayList<>(page.getList().size());
+            for (DishCardVO dish : page.getList()) {
+                dishIds.add(dish.getId());
+            }
+            Set<Long> favoritedIds = favoriteService.favoritedIds(loginUser.getId(), dishIds);
+            for (DishCardVO dish : page.getList()) {
+                dish.setFavorited(favoritedIds.contains(dish.getId()));
+            }
+        }
+
         model.addAttribute("page", page);
         model.addAttribute("query", query);
         model.addAttribute("canteens", dishService.listCanteens());

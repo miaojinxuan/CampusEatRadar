@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><c:out value="${dish.name}"/> · 福工商干饭雷达</title>
-    <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261202">
 </head>
 <body>
 
@@ -21,6 +21,9 @@
         <nav class="nav-links" aria-label="主导航">
             <a href="${ctx}/">首页</a>
             <a href="${ctx}/dishes">菜品</a>
+            <c:if test="${not empty sessionScope.loginUser}">
+                <a href="${ctx}/user/favorites">我的收藏</a>
+            </c:if>
             <a href="${ctx}/ranks">榜单</a>
             <c:if test="${not empty sessionScope.loginUser}">
                 <a href="${ctx}/review/mine">我的评价</a>
@@ -389,7 +392,7 @@
     </div>
 </footer>
 
-<script src="${ctx}/static/js/favorite.js" defer></script>
+<script src="${ctx}/static/js/favorite.js?v=20261202" defer></script>
 <script src="${ctx}/static/js/review.js" defer></script>
 <script src="${ctx}/static/js/nutrition.js?v=m12" defer></script>
 </body>

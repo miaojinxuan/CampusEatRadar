@@ -22,6 +22,7 @@
             <a href="${ctx}/">首页</a>
             <a href="${ctx}/">首页</a>
             <a href="${ctx}/dishes">菜品</a>
+            <a href="${ctx}/user/favorites">我的收藏</a>
             <a href="${ctx}/review/mine">我的评价</a>
             <a href="${ctx}/pick">摇一摇</a>
             <c:if test="${bottleEnabled}">
@@ -114,8 +115,11 @@
 
     <section class="center-section" aria-label="我的收藏">
         <div class="section-head">
-            <h2>我的收藏</h2>
-            <p>详情页点“收藏”，想吃的菜就会出现在这里。</p>
+            <div>
+                <h2>我的收藏</h2>
+                <p>列表或详情页点“收藏”，想吃的菜就会出现在这里。</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="${ctx}/user/favorites">查看全部</a>
         </div>
         <c:choose>
             <c:when test="${empty user.favorites}">

@@ -40,5 +40,14 @@
           AND d.deleted = 0
         ORDER BY f.create_time DESC, f.id DESC
     </select>
+    <select id="selectFavoritedDishIds" resultType="java.lang.Long">
+        SELECT dish_id
+        FROM favorite
+        WHERE user_id = #{userId}
+          AND dish_id IN
+        <foreach collection="dishIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
 
 </mapper>
