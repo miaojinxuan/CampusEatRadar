@@ -137,15 +137,25 @@ mysql -u root -p --default-character-set=utf8mb4 < sql/03-demo.sql
 
 > 脚本内已包含 `USE campus_eat;`，无需手动建库。
 
-### 2. 修改数据库配置
+### 2. 配置数据库连接
 
-编辑 [`src/main/resources/properties/jdbc.properties`](./src/main/resources/properties/jdbc.properties)：
+复制配置模板，填入你自己的数据库账号密码：
+
+```bash
+# Windows
+copy src\main\resources\properties\jdbc.properties.example src\main\resources\properties\jdbc.properties
+
+# macOS / Linux
+cp src/main/resources/properties/jdbc.properties.example src/main/resources/properties/jdbc.properties
+```
 
 ```properties
 jdbc.url=jdbc:mysql://127.0.0.1:3306/campus_eat?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
 jdbc.username=root
 jdbc.password=你的密码
 ```
+
+> `jdbc.properties` 已被 `.gitignore` 忽略，仓库中只保留不含密码的 `jdbc.properties.example`。
 
 ### 3. 打包
 

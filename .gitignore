@@ -22,6 +22,9 @@ upload/
 # 密钥：只提交 secret.properties.example
 secret.properties
 
+# 本地数据库配置：只提交 jdbc.properties.example
+src/main/resources/properties/jdbc.properties
+
 # OS
 .DS_Store
 Thumbs.db
