@@ -14,6 +14,10 @@ public class AdminUserVO implements Serializable {
     private String nickname;
     private String role;
     private String roleDesc;
+    private Integer canteenId;
+    private String canteenName;
+    private Long stallId;
+    private String stallName;
     private Integer status;
     private String statusDesc;
     private Integer credit;
@@ -58,6 +62,38 @@ public class AdminUserVO implements Serializable {
 
     public void setRoleDesc(String roleDesc) {
         this.roleDesc = roleDesc;
+    }
+
+    public Integer getCanteenId() {
+        return canteenId;
+    }
+
+    public void setCanteenId(Integer canteenId) {
+        this.canteenId = canteenId;
+    }
+
+    public String getCanteenName() {
+        return canteenName;
+    }
+
+    public void setCanteenName(String canteenName) {
+        this.canteenName = canteenName;
+    }
+
+    public Long getStallId() {
+        return stallId;
+    }
+
+    public void setStallId(Long stallId) {
+        this.stallId = stallId;
+    }
+
+    public String getStallName() {
+        return stallName;
+    }
+
+    public void setStallName(String stallName) {
+        this.stallName = stallName;
     }
 
     public Integer getStatus() {

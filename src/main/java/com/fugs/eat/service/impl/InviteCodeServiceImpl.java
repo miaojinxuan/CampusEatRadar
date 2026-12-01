@@ -5,7 +5,9 @@ import com.fugs.eat.common.enums.RoleEnum;
 import com.fugs.eat.common.exception.BusinessException;
 import com.fugs.eat.common.invite.InviteCodeCodec;
 import com.fugs.eat.common.result.ResultCode;
+import com.fugs.eat.entity.Canteen;
 import com.fugs.eat.entity.SysUser;
+import com.fugs.eat.mapper.CanteenMapper;
 import com.fugs.eat.mapper.SysUserMapper;
 import com.fugs.eat.service.InviteCodeService;
 import com.fugs.eat.vo.InviteCodeVO;
@@ -57,6 +59,9 @@ public class InviteCodeServiceImpl implements InviteCodeService {
 
     @Autowired
     private SysUserMapper userMapper;
+
+    @Autowired
+    private CanteenMapper canteenMapper;
 
     @Value("${admin.invite.mode:signed}")
     private String mode;
@@ -114,7 +119,58 @@ public class InviteCodeServiceImpl implements InviteCodeService {
         vo.setExpireAtText(LocalDateTime
                 .ofInstant(Instant.ofEpochSecond(expireAtSeconds), ZoneId.systemDefault())
                 .format(EXPIRE_FORMAT));
+        vo.setRole(RoleEnum.ADMIN.name());
         return vo;
+    }
+
+    @Override
+    public InviteCodeVO generateCanteen(LoginUserVO issuer, Integer canteenId, int ttlHours) {
+        if (!isSignedMode()) {
+            throw new BusinessException("邀请码功能未开启");
+        }
+        if (issuer == null || issuer.getId() == null) {
+            throw new BusinessException(ResultCode.UNAUTHORIZED);
+        }
+        byte[] key = secret();
+        if (key == null) {
+            throw new BusinessException("邀请码功能未开启");
+        }
+        if (canteenId == null) {
+            throw new BusinessException("请选择食堂");
+        }
+        Canteen canteen = canteenMapper.selectById(canteenId);
+        if (canteen == null) {
+            throw new BusinessException("食堂不存在");
+        }
+        if (canteen.getStatus() == null || canteen.getStatus() != 1) {
+            throw new BusinessException("食堂已停用，不能生成邀请码");
+        }
+
+        int ttl = normalizeTtl(ttlHours);
+        long expireAtSeconds = nowSeconds() + ttl * SECONDS_PER_HOUR;
+        String nonce = InviteCodeCodec.randomNonce();
+        String code = InviteCodeCodec.encodeCanteen(expireAtSeconds, issuer.getId(),
+                canteenId, nonce, key);
+
+        InviteCodeVO vo = new InviteCodeVO();
+        vo.setCode(code);
+        vo.setIssuerId(issuer.getId());
+        vo.setBatch(nonce.toUpperCase(Locale.ROOT));
+        vo.setTtlHours(ttl);
+        vo.setExpireAtSeconds(expireAtSeconds);
+        vo.setExpireAtText(LocalDateTime
+                .ofInstant(Instant.ofEpochSecond(expireAtSeconds), ZoneId.systemDefault())
+                .format(EXPIRE_FORMAT));
+        vo.setRole(RoleEnum.STALL.name());
+        vo.setCanteenId(canteen.getId());
+        vo.setCanteenName(canteen.getName());
+        return vo;
+    }
+
+    @Override
+    @Deprecated
+    public InviteCodeVO generateStall(LoginUserVO issuer, Long stallId, int ttlHours) {
+        return generateCanteen(issuer, stallId == null ? null : stallId.intValue(), ttlHours);
     }
 
     @Override
@@ -166,6 +222,15 @@ public class InviteCodeServiceImpl implements InviteCodeService {
         vo.setExpireAtText(LocalDateTime
                 .ofInstant(Instant.ofEpochSecond(payload.getExpireAtSeconds()), ZoneId.systemDefault())
                 .format(EXPIRE_FORMAT));
+        vo.setRole(payload.getRole());
+        if (payload.isCanteen()) {
+            Canteen canteen = canteenMapper.selectById(payload.getCanteenId());
+            if (canteen == null || canteen.getStatus() == null || canteen.getStatus() != 1) {
+                throw new BusinessException("邀请码对应食堂已停用，请联系管理员");
+            }
+            vo.setCanteenId(canteen.getId());
+            vo.setCanteenName(canteen.getName());
+        }
         return vo;
     }
 

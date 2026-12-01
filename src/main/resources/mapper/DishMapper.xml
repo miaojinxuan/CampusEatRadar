@@ -41,6 +41,7 @@
         WHERE d.deleted = 0
         <if test="visibleOnly">
             AND d.status &lt;&gt; 0
+            AND s.status = 1
         </if>
         <if test="status != null">
             AND d.status = #{status}
@@ -104,6 +105,9 @@
         JOIN canteen c ON c.id = s.canteen_id
         WHERE d.id = #{id}
           AND d.deleted = 0
+        <if test="visibleOnly">
+            AND s.status = 1
+        </if>
         LIMIT 1
     </select>
 
@@ -191,6 +195,7 @@
         JOIN canteen c ON c.id = s.canteen_id
         WHERE d.deleted = 0
           AND d.status = 1
+          AND s.status = 1
         <if test="q.mealType != null">
             AND (d.meal_type = #{q.mealType} OR d.meal_type = 5)
         </if>
@@ -233,6 +238,7 @@
         JOIN canteen c ON c.id = s.canteen_id
         WHERE d.deleted = 0
           AND d.status &lt;&gt; 0
+          AND s.status = 1
           AND d.id &lt;&gt; #{dishId}
           AND (EXISTS (SELECT 1
                        FROM tag_rel r1

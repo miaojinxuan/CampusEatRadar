@@ -58,6 +58,8 @@
                     <select class="form-select" id="status" name="status">
                         <option value="">全部状态</option>
                         <option value="1" <c:if test="${status == 1}">selected</c:if>>启用</option>
+                        <option value="2" <c:if test="${status == 2}">selected</c:if>>待审核</option>
+                        <option value="3" <c:if test="${status == 3}">selected</c:if>>已驳回</option>
                         <option value="0" <c:if test="${status == 0}">selected</c:if>>禁用</option>
                     </select>
                 </div>
@@ -82,6 +84,8 @@
                                 <th>账号</th>
                                 <th>昵称</th>
                                 <th>角色</th>
+                                <th>所属食堂</th>
+                                <th>所属档口</th>
                                 <th>状态</th>
                                 <th>信用分</th>
                                 <th>创建时间</th>
@@ -98,8 +102,28 @@
                                     <td><c:out value="${u.roleDesc}"/></td>
                                     <td>
                                         <c:choose>
+                                            <c:when test="${not empty u.canteenName}"><c:out value="${u.canteenName}"/></c:when>
+                                            <c:when test="${not empty u.canteenId}">#${u.canteenId}</c:when>
+                                            <c:otherwise>—</c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td>
+                                        <c:choose>
+                                            <c:when test="${not empty u.stallName}"><c:out value="${u.stallName}"/></c:when>
+                                            <c:when test="${not empty u.stallId}">#${u.stallId}</c:when>
+                                            <c:otherwise>—</c:otherwise>
+                                        </c:choose>
+                                    </td>
+                                    <td>
+                                        <c:choose>
                                             <c:when test="${u.status == 1}">
                                                 <span class="status status-ok">启用</span>
+                                            </c:when>
+                                            <c:when test="${u.status == 2}">
+                                                <span class="status status-pending">待审核</span>
+                                            </c:when>
+                                            <c:when test="${u.status == 3}">
+                                                <span class="status status-danger">已驳回</span>
                                             </c:when>
                                             <c:otherwise>
                                                 <span class="status status-danger">禁用</span>
@@ -115,18 +139,38 @@
                                         </c:choose>
                                     </td>
                                     <td class="actions">
-                                        <form method="post" action="${ctx}/admin/user/${u.id}/status">
-                                            <c:choose>
-                                                <c:when test="${u.status == 1}">
-                                                    <input type="hidden" name="status" value="0">
-                                                    <button class="btn btn-ghost btn-sm" type="submit">禁用</button>
-                                                </c:when>
-                                                <c:otherwise>
-                                                    <input type="hidden" name="status" value="1">
-                                                    <button class="btn btn-primary btn-sm" type="submit">启用</button>
-                                                </c:otherwise>
-                                            </c:choose>
-                                        </form>
+                                        <c:choose>
+                                            <c:when test="${u.status == 2}">
+                                                <form method="post" action="${ctx}/admin/user/${u.id}/approve">
+                                                    <button class="btn btn-primary btn-sm" type="submit">通过</button>
+                                                </form>
+                                                <form method="post" action="${ctx}/admin/user/${u.id}/reject">
+                                                    <input class="form-input" type="text" name="reason"
+                                                           maxlength="200" placeholder="驳回原因（选填）"
+                                                           style="width:120px;">
+                                                    <button class="btn btn-ghost btn-sm" type="submit">驳回</button>
+                                                </form>
+                                            </c:when>
+                                            <c:when test="${u.status == 3}">
+                                                <form method="post" action="${ctx}/admin/user/${u.id}/approve">
+                                                    <button class="btn btn-primary btn-sm" type="submit">重新通过</button>
+                                                </form>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <form method="post" action="${ctx}/admin/user/${u.id}/status">
+                                                    <c:choose>
+                                                        <c:when test="${u.status == 1}">
+                                                            <input type="hidden" name="status" value="0">
+                                                            <button class="btn btn-ghost btn-sm" type="submit">禁用</button>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <input type="hidden" name="status" value="1">
+                                                            <button class="btn btn-primary btn-sm" type="submit">启用</button>
+                                                        </c:otherwise>
+                                                    </c:choose>
+                                                </form>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </td>
                                 </tr>
                             </c:forEach>

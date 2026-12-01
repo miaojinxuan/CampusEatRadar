@@ -11,6 +11,7 @@
         <result column="phone_enc" property="phoneEnc"/>
         <result column="phone_hash" property="phoneHash"/>
         <result column="role" property="role"/>
+        <result column="canteen_id" property="canteenId"/>
         <result column="stall_id" property="stallId"/>
         <result column="avatar" property="avatar"/>
         <result column="credit" property="credit"/>
@@ -25,7 +26,7 @@
     </resultMap>
 
     <sql id="BaseColumns">
-        id, username, password, nickname, phone_enc, phone_hash, role, stall_id,
+        id, username, password, nickname, phone_enc, phone_hash, role, canteen_id, stall_id,
         avatar, credit, status, login_fail_cnt, lock_until, last_login_time,
         last_login_ip, create_time, update_time, deleted
     </sql>
@@ -57,9 +58,9 @@
     <insert id="insert" parameterType="com.fugs.eat.entity.SysUser"
             useGeneratedKeys="true" keyProperty="id">
         INSERT INTO sys_user
-            (username, password, nickname, role, stall_id, avatar, credit, status)
+            (username, password, nickname, role, canteen_id, stall_id, avatar, credit, status)
         VALUES
-            (#{username}, #{password}, #{nickname}, #{role}, #{stallId},
+            (#{username}, #{password}, #{nickname}, #{role}, #{canteenId}, #{stallId},
              #{avatar}, #{credit}, #{status})
     </insert>
 

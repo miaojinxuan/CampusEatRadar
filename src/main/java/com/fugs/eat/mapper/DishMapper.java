@@ -22,8 +22,8 @@ public interface DishMapper {
     /** 相似菜品：共享标签优先，其次同档口。 */
     List<DishCardVO> selectSimilar(@Param("dishId") Long dishId, @Param("limit") int limit);
 
-    /** 菜品详情 VO。 */
-    DishDetailVO selectDetail(@Param("id") Long id);
+    /** 菜品详情 VO；visibleOnly 为 true 时同时要求档口处于启用状态。 */
+    DishDetailVO selectDetail(@Param("id") Long id, @Param("visibleOnly") boolean visibleOnly);
 
     /** 按 id 查未删除菜品。 */
     Dish selectById(@Param("id") Long id);

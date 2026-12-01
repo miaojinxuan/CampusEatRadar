@@ -64,10 +64,13 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="adminInviteCode">管理员邀请码（选填）</label>
+                <label class="form-label" for="adminInviteCode">邀请码（选填）</label>
                 <input class="form-input" id="adminInviteCode" name="adminInviteCode" type="password"
-                       autocomplete="off" maxlength="64" placeholder="仅管理员入职时填写">
-                <p class="form-help">留空即注册为学生账号；填写有效邀请码将注册为管理员。</p>
+                       autocomplete="off" maxlength="64" placeholder="管理员码或食堂商家码">
+                <p class="form-help">
+                    留空注册学生；管理员码注册管理员；食堂商家码注册商家，账号默认待审核，
+                    管理员通过后登录并上传自己的店铺。
+                </p>
             </div>
 
             <div class="form-actions">

@@ -50,6 +50,36 @@ public final class InviteCodeCodec {
     }
 
     /**
+     * 生成食堂（商家）邀请码：在管理员码基础上多带一个食堂 ID。
+     * <p>
+     * 结构：{@code base36(过期秒)-base36(签发人ID)-base36(食堂ID)-3位随机-base36(签名)}。
+     * 食堂 ID 参与签名，篡改后无法通过验签，避免商家注册到其他食堂。
+     */
+    public static String encodeCanteen(long expireAtSeconds, long issuerId, int canteenId,
+                                       String nonce, byte[] secret) {
+        return encodeBound(expireAtSeconds, issuerId, canteenId, nonce, secret);
+    }
+
+    /** 旧档口维度入口，语义已切换为“绑定 ID”，保留仅为兼容旧调用。 */
+    @Deprecated
+    public static String encodeStall(long expireAtSeconds, long issuerId, long stallId,
+                                     String nonce, byte[] secret) {
+        return encodeBound(expireAtSeconds, issuerId, stallId, nonce, secret);
+    }
+
+    private static String encodeBound(long expireAtSeconds, long issuerId, long boundId,
+                                      String nonce, byte[] secret) {
+        if (secret == null || secret.length == 0) {
+            throw new IllegalArgumentException("邀请码密钥不能为空");
+        }
+        String payload = Long.toString(expireAtSeconds, 36)
+                + SEPARATOR + Long.toString(issuerId, 36)
+                + SEPARATOR + Long.toString(boundId, 36)
+                + SEPARATOR + nonce;
+        return payload + SEPARATOR + sign(payload, secret);
+    }
+
+    /**
      * 解析并验签。格式错误、签名不匹配、超过长度上限均返回 null，调用方统一按「无效」处理。
      * 过期判断不在这里做，由调用方比较 {@link Payload#getExpireAtSeconds()}。
      */
@@ -62,22 +92,34 @@ public final class InviteCodeCodec {
             return null;
         }
         String[] parts = normalized.split(SEPARATOR);
-        if (parts.length != 4) {
+        // 四段为管理员码，五段为食堂商家码（多一个食堂 ID）
+        if (parts.length != 4 && parts.length != 5) {
             return null;
         }
-        String payload = parts[0] + SEPARATOR + parts[1] + SEPARATOR + parts[2];
+        int nonceIndex = parts.length - 2;
+        StringBuilder payloadBuilder = new StringBuilder();
+        for (int i = 0; i <= nonceIndex; i++) {
+            if (i > 0) {
+                payloadBuilder.append(SEPARATOR);
+            }
+            payloadBuilder.append(parts[i]);
+        }
+        String payload = payloadBuilder.toString();
         String expected = sign(payload, secret);
         if (!MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8),
-                parts[3].getBytes(StandardCharsets.UTF_8))) {
+                parts[parts.length - 1].getBytes(StandardCharsets.UTF_8))) {
             return null;
         }
         try {
             long expireAtSeconds = Long.parseLong(parts[0], 36);
             long issuerId = Long.parseLong(parts[1], 36);
-            if (parts[2].length() != NONCE_LENGTH) {
+            Long boundId = parts.length == 5 ? Long.parseLong(parts[2], 36) : null;
+            String nonce = parts[nonceIndex];
+            if (nonce.length() != NONCE_LENGTH) {
                 return null;
             }
-            return new Payload(expireAtSeconds, issuerId, parts[2]);
+            String role = boundId == null ? "ADMIN" : "STALL";
+            return new Payload(expireAtSeconds, issuerId, nonce, role, boundId);
         } catch (NumberFormatException e) {
             return null;
         }
@@ -119,11 +161,15 @@ public final class InviteCodeCodec {
         private final long expireAtSeconds;
         private final long issuerId;
         private final String nonce;
+        private final String role;
+        private final Long boundId;
 
-        private Payload(long expireAtSeconds, long issuerId, String nonce) {
+        private Payload(long expireAtSeconds, long issuerId, String nonce, String role, Long boundId) {
             this.expireAtSeconds = expireAtSeconds;
             this.issuerId = issuerId;
             this.nonce = nonce;
+            this.role = role;
+            this.boundId = boundId;
         }
 
         public long getExpireAtSeconds() {
@@ -136,6 +182,31 @@ public final class InviteCodeCodec {
 
         public String getNonce() {
             return nonce;
+        }
+
+        /** ADMIN 或 STALL。 */
+        public String getRole() {
+            return role;
+        }
+
+        /** 商家码绑定的食堂 ID，管理员码为 null。 */
+        public Integer getCanteenId() {
+            return boundId == null ? null : boundId.intValue();
+        }
+
+        public boolean isCanteen() {
+            return boundId != null;
+        }
+
+        /** 旧档口语义，仅兼容保留。 */
+        @Deprecated
+        public Long getStallId() {
+            return boundId;
+        }
+
+        @Deprecated
+        public boolean isStall() {
+            return boundId != null;
         }
 
         /** 批次号：取随机段大写，用于日志检索。 */

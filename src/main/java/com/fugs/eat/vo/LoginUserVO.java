@@ -14,6 +14,8 @@ public class LoginUserVO implements Serializable {
     private String nickname;
     private String role;
     private String roleDesc;
+    /** 商家所属食堂；邀请码只限定食堂。 */
+    private Integer canteenId;
     private Long stallId;
     private String avatar;
     private Integer status;
@@ -56,6 +58,14 @@ public class LoginUserVO implements Serializable {
 
     public void setRoleDesc(String roleDesc) {
         this.roleDesc = roleDesc;
+    }
+
+    public Integer getCanteenId() {
+        return canteenId;
+    }
+
+    public void setCanteenId(Integer canteenId) {
+        this.canteenId = canteenId;
     }
 
     public Long getStallId() {

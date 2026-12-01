@@ -106,7 +106,7 @@ public class DishServiceImpl implements DishService {
     /** 前台详情：不存在或已下架统一返回 404，不区分以免泄露下架菜品信息。 */
     @Override
     public DishDetailVO detail(Long id) {
-        DishDetailVO vo = dishMapper.selectDetail(id);
+        DishDetailVO vo = dishMapper.selectDetail(id, true);
         if (vo == null || vo.getStatus() == null || vo.getStatus() == DishStatusEnum.OFF.getCode()) {
             throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "菜品不存在或已下架");
         }
@@ -130,7 +130,7 @@ public class DishServiceImpl implements DishService {
     /** 编辑前回显：允许查看下架菜品，但校验档口归属，防止越权读取别家数据。 */
     @Override
     public DishDetailVO detailForEdit(Long id, LoginUserVO operator) {
-        DishDetailVO vo = dishMapper.selectDetail(id);
+        DishDetailVO vo = dishMapper.selectDetail(id, false);
         if (vo == null) {
             throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "菜品不存在");
         }

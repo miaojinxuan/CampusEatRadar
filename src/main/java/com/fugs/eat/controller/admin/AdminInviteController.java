@@ -4,6 +4,7 @@ import com.fugs.eat.common.annotation.RequireRole;
 import com.fugs.eat.common.constant.SessionKey;
 import com.fugs.eat.common.enums.RoleEnum;
 import com.fugs.eat.common.result.Result;
+import com.fugs.eat.mapper.CanteenMapper;
 import com.fugs.eat.service.InviteCodeService;
 import com.fugs.eat.service.OperationLogService;
 import com.fugs.eat.util.IpUtil;
@@ -35,11 +36,15 @@ public class AdminInviteController {
     private InviteCodeService inviteCodeService;
 
     @Autowired
+    private CanteenMapper canteenMapper;
+
+    @Autowired
     private OperationLogService operationLogService;
 
     @GetMapping("/admin/invite")
     public String page(Model model) {
         model.addAttribute("inviteEnabled", inviteCodeService.enabled());
+        model.addAttribute("canteens", canteenMapper.selectEnabled());
         return "admin/invite";
     }
 
@@ -59,6 +64,28 @@ public class AdminInviteController {
         operationLogService.record("注册", "INVITE_GENERATE",
                 current == null ? null : current.getId(),
                 "批次=" + invite.getBatch() + " 有效期=" + invite.getTtlHours() + "h",
+                current, IpUtil.getClientIp(request));
+        return Result.ok(invite);
+    }
+
+    /**
+     * 生成食堂商家邀请码：码内只绑定食堂，注册后为 STALL 且默认待审核；
+     * 审核通过后商家登录自行上传具体店铺（档口）。
+     */
+    @PostMapping("/api/admin/invite/canteen/generate")
+    @ResponseBody
+    public Result<InviteCodeVO> generateCanteen(@RequestParam Integer canteenId,
+                                                @RequestParam(defaultValue = "24") int ttlHours,
+                                                HttpSession session,
+                                                HttpServletRequest request,
+                                                HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
+        LoginUserVO current = (LoginUserVO) session.getAttribute(SessionKey.LOGIN_USER);
+        InviteCodeVO invite = inviteCodeService.generateCanteen(current, canteenId, ttlHours);
+        operationLogService.record("注册", "INVITE_CANTEEN_GENERATE",
+                current == null ? null : current.getId(),
+                "食堂=" + invite.getCanteenName() + "(" + invite.getCanteenId() + ")"
+                        + " 批次=" + invite.getBatch() + " 有效期=" + invite.getTtlHours() + "h",
                 current, IpUtil.getClientIp(request));
         return Result.ok(invite);
     }

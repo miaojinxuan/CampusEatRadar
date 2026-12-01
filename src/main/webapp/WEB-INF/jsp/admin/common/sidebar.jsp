@@ -18,6 +18,9 @@
                 <a class="${active == 'dishes' ? 'active' : ''}" href="${ctx}/admin/dishes">菜品管理</a>
             </li>
             <li>
+                <a class="${active == 'stalls' ? 'active' : ''}" href="${ctx}/admin/stalls">档口管理</a>
+            </li>
+            <li>
                 <a class="${active == 'reviews' ? 'active' : ''}" href="${ctx}/admin/reviews">
                     评价审核
                     <c:if test="${not empty dashboard and dashboard.pendingReview > 0}">

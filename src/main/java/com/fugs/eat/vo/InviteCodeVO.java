@@ -18,6 +18,15 @@ public class InviteCodeVO implements Serializable {
     private int ttlHours;
     private long expireAtSeconds;
     private String expireAtText;
+    /** 码的用途：ADMIN 管理员码 / STALL 商家码。 */
+    private String role;
+    /** 商家码只绑定食堂，管理员码为空。 */
+    private Integer canteenId;
+    private String canteenName;
+    /** 旧档口维度字段，仅兼容保留。 */
+    @Deprecated
+    private Long stallId;
+    private String stallName;
 
     public String getCode() {
         return code;
@@ -65,5 +74,47 @@ public class InviteCodeVO implements Serializable {
 
     public void setExpireAtText(String expireAtText) {
         this.expireAtText = expireAtText;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public Integer getCanteenId() {
+        return canteenId;
+    }
+
+    public void setCanteenId(Integer canteenId) {
+        this.canteenId = canteenId;
+    }
+
+    public String getCanteenName() {
+        return canteenName;
+    }
+
+    public void setCanteenName(String canteenName) {
+        this.canteenName = canteenName;
+    }
+
+    @Deprecated
+    public Long getStallId() {
+        return stallId;
+    }
+
+    public void setStallId(Long stallId) {
+        this.stallId = stallId;
+    }
+
+    @Deprecated
+    public String getStallName() {
+        return stallName;
+    }
+
+    public void setStallName(String stallName) {
+        this.stallName = stallName;
     }
 }

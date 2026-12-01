@@ -91,4 +91,33 @@ public class AdminInviteCodecTest {
         String code = InviteCodeCodec.encode(1893456000L, 999999L, "ab2", SECRET);
         assertTrue(code.length() <= 64);
     }
+
+    @Test
+    public void adminCodeCarriesAdminRoleWithoutStall() {
+        String code = InviteCodeCodec.encode(1893456000L, 7L, "ab2", SECRET);
+        InviteCodeCodec.Payload payload = InviteCodeCodec.decode(code, SECRET);
+        assertNotNull(payload);
+        assertEquals("ADMIN", payload.getRole());
+        assertNull(payload.getStallId());
+    }
+
+    @Test
+    public void stallCodeRoundTripKeepsStallId() {
+        String code = InviteCodeCodec.encodeStall(1893456000L, 7L, 42L, "cd4", SECRET);
+        InviteCodeCodec.Payload payload = InviteCodeCodec.decode(code, SECRET);
+        assertNotNull(payload);
+        assertEquals("STALL", payload.getRole());
+        assertEquals(Long.valueOf(42L), payload.getStallId());
+        assertEquals(7L, payload.getIssuerId());
+        assertEquals("cd4", payload.getNonce());
+    }
+
+    @Test
+    public void tamperedStallIdIsRejected() {
+        String code = InviteCodeCodec.encodeStall(1893456000L, 7L, 42L, "cd4", SECRET);
+        String[] parts = code.split("-");
+        // 把档口 ID 段从 42(16) 改成别的值，签名不再匹配
+        parts[2] = "17";
+        assertNull(InviteCodeCodec.decode(String.join("-", parts), SECRET));
+    }
 }

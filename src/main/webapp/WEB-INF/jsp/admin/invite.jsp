@@ -81,9 +81,64 @@
                 </c:otherwise>
             </c:choose>
         </section>
+
+        <c:if test="${inviteEnabled}">
+            <section class="admin-card" style="margin-top: 16px;">
+                <div class="admin-card-head">
+                    <h2>食堂商家邀请码</h2>
+                    <span class="muted">码只限定食堂；注册待审核，通过后商家自行上传店铺</span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="canteenInviteCanteen">食堂</label>
+                        <select class="form-select" id="canteenInviteCanteen">
+                            <c:forEach items="${canteens}" var="canteen">
+                                <option value="${canteen.id}">
+                                    <c:out value="${canteen.name}"/>
+                                </option>
+                            </c:forEach>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="canteenInviteTtl">有效期</label>
+                        <select class="form-select" id="canteenInviteTtl">
+                            <option value="2">2 小时</option>
+                            <option value="12">12 小时</option>
+                            <option value="24" selected>24 小时</option>
+                            <option value="72">72 小时</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-primary" id="canteenInviteGenerateBtn" type="button"
+                                data-ctx="${ctx}">生成食堂码</button>
+                    </div>
+                </div>
+
+                <div id="canteenInviteError" class="alert alert-error" role="alert" hidden></div>
+
+                <div id="canteenInviteResult" hidden>
+                    <div class="form-group">
+                        <label class="form-label" for="canteenInviteCode">食堂邀请码（仅本次显示）</label>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                            <input class="form-input" id="canteenInviteCode" type="text" readonly
+                                   style="flex:1;min-width:260px;font-family:Consolas,Menlo,monospace;letter-spacing:.05em;">
+                            <button class="btn btn-ghost" id="canteenInviteCopyBtn" type="button">复制</button>
+                        </div>
+                        <p class="form-help" id="canteenInviteMeta"></p>
+                    </div>
+                </div>
+
+                <p class="form-help">
+                    码内只绑定食堂，商家不能跨食堂开店；注册后进入“用户管理 → 待审核”，
+                    管理员通过后商家登录自行上传店铺，店铺默认停用，需管理员启用后上线。
+                </p>
+            </section>
+        </c:if>
     </main>
 </div>
 
-<script src="${ctx}/static/js/admin-invite.js"></script>
+<script src="${ctx}/static/js/admin-invite.js?v=20261202b"></script>
 </body>
 </html>

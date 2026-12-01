@@ -1,13 +1,18 @@
 package com.fugs.eat.service.impl;
 
+import com.fugs.eat.common.enums.RoleEnum;
 import com.fugs.eat.common.result.PageResult;
 import com.fugs.eat.common.result.ResultCode;
 import com.fugs.eat.common.exception.BusinessException;
 import com.fugs.eat.converter.UserConverter;
+import com.fugs.eat.entity.Canteen;
+import com.fugs.eat.entity.Stall;
 import com.fugs.eat.entity.SysUser;
+import com.fugs.eat.mapper.CanteenMapper;
 import com.fugs.eat.mapper.FavoriteMapper;
 import com.fugs.eat.mapper.PickLogMapper;
 import com.fugs.eat.mapper.ReviewMapper;
+import com.fugs.eat.mapper.StallMapper;
 import com.fugs.eat.mapper.SysUserMapper;
 import com.fugs.eat.service.UserService;
 import com.fugs.eat.vo.AdminUserVO;
@@ -19,7 +24,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 用户中心与后台用户管理服务。
@@ -42,6 +49,12 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private PickLogMapper pickLogMapper;
+
+    @Autowired
+    private StallMapper stallMapper;
+
+    @Autowired
+    private CanteenMapper canteenMapper;
 
     /** 个人中心：用户基础信息 + 评价/收藏/抽取数量。 */
     @Override
@@ -70,8 +83,27 @@ public class UserServiceImpl implements UserService {
         PageInfo<SysUser> pageInfo = new PageInfo<>(users);
 
         List<AdminUserVO> list = new ArrayList<>(users.size());
+        Map<Long, String> stallNames = new HashMap<>();
+        Map<Integer, String> canteenNames = new HashMap<>();
         for (SysUser user : users) {
-            list.add(UserConverter.toAdmin(user));
+            AdminUserVO vo = UserConverter.toAdmin(user);
+            if (vo.getCanteenId() != null) {
+                Integer canteenId = vo.getCanteenId();
+                if (!canteenNames.containsKey(canteenId)) {
+                    Canteen canteen = canteenMapper.selectById(canteenId);
+                    canteenNames.put(canteenId, canteen == null ? null : canteen.getName());
+                }
+                vo.setCanteenName(canteenNames.get(canteenId));
+            }
+            if (vo.getStallId() != null) {
+                Long stallId = vo.getStallId();
+                if (!stallNames.containsKey(stallId)) {
+                    Stall stall = stallMapper.selectById(stallId);
+                    stallNames.put(stallId, stall == null ? null : stall.getName());
+                }
+                vo.setStallName(stallNames.get(stallId));
+            }
+            list.add(vo);
         }
         return PageResult.of(pageInfo.getTotal(), safePageNum, safePageSize, list);
     }
@@ -89,10 +121,49 @@ public class UserServiceImpl implements UserService {
         if (operatorId != null && operatorId.equals(targetId) && status == 0) {
             throw new BusinessException("不能禁用当前登录账号");
         }
+        Integer currentStatus = userMapper.selectStatusById(targetId);
+        if (currentStatus == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "用户不存在");
+        }
+        if (currentStatus == 2 || currentStatus == 3) {
+            throw new BusinessException("待审核或已驳回的商家账号，请使用通过/驳回操作");
+        }
         int rows = userMapper.updateStatus(targetId, status);
         if (rows == 0) {
             throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "用户不存在");
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void approveStall(Long operatorId, Long targetId) {
+        SysUser user = requireStall(targetId);
+        if (user.getStatus() == null || (user.getStatus() != 2 && user.getStatus() != 3)) {
+            throw new BusinessException("该账号不在待审核或已驳回状态");
+        }
+        userMapper.updateStatus(targetId, 1);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void rejectStall(Long operatorId, Long targetId, String reason) {
+        SysUser user = requireStall(targetId);
+        if (user.getStatus() == null || user.getStatus() != 2) {
+            throw new BusinessException("该账号不在待审核状态");
+        }
+        userMapper.updateStatus(targetId, 3);
+    }
+
+    /** 审核对象必须是商家账号。 */
+    private SysUser requireStall(Long targetId) {
+        SysUser user = userMapper.selectById(targetId);
+        if (user == null) {
+            throw new BusinessException(ResultCode.NOT_FOUND.getCode(), "账号不存在");
+        }
+        if (!RoleEnum.STALL.name().equals(user.getRole())) {
+            throw new BusinessException("只有商家（档口）账号需要审核");
+        }
+        return user;
     }
 
     /** 仅当用户存在且 status=1 时视为可用。 */

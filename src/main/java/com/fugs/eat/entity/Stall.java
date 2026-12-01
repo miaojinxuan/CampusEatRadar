@@ -12,8 +12,10 @@ public class Stall {
     private Integer floorNo;
     private String name;
     private String category;
+    private String description;
     private Long managerId;
     private Integer status;
+    private Integer sort;
     private Integer dishCnt;
     private BigDecimal avgScore;
 
@@ -57,6 +59,14 @@ public class Stall {
         this.category = category;
     }
 
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
     public Long getManagerId() {
         return managerId;
     }
@@ -71,6 +81,14 @@ public class Stall {
 
     public void setStatus(Integer status) {
         this.status = status;
+    }
+
+    public Integer getSort() {
+        return sort;
+    }
+
+    public void setSort(Integer sort) {
+        this.sort = sort;
     }
 
     public Integer getDishCnt() {

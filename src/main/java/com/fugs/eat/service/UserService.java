@@ -12,5 +12,11 @@ public interface UserService {
 
     void updateStatus(Long operatorId, Long targetId, Integer status);
 
+    /** 审核通过商家入驻：仅待审核的 STALL 账号可操作。 */
+    void approveStall(Long operatorId, Long targetId);
+
+    /** 驳回商家入驻：仅待审核的 STALL 账号可操作，原因仅写审计日志。 */
+    void rejectStall(Long operatorId, Long targetId, String reason);
+
     boolean isEnabled(Long userId);
 }

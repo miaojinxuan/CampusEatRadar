@@ -187,8 +187,11 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="filterCanteen">食堂</label>
-                        <select class="form-select" id="filterCanteen" name="canteenId">
-                            <option value="">全部食堂</option>
+                        <select class="form-select" id="filterCanteen" name="canteenId"
+                                <c:if test="${isStall}">disabled</c:if>>
+                            <c:if test="${!isStall}">
+                                <option value="">全部食堂</option>
+                            </c:if>
                             <c:forEach items="${canteens}" var="canteen">
                                 <option value="${canteen.id}" <c:if test="${query.canteenId == canteen.id}">selected</c:if>>
                                     <c:out value="${canteen.name}"/>

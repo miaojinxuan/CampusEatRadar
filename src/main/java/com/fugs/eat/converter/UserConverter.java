@@ -25,6 +25,7 @@ public final class UserConverter {
         vo.setNickname(user.getNickname());
         vo.setRole(user.getRole());
         vo.setRoleDesc(roleDesc(user.getRole()));
+        vo.setCanteenId(user.getCanteenId());
         vo.setStallId(user.getStallId());
         vo.setAvatar(user.getAvatar());
         vo.setStatus(user.getStatus());
@@ -56,8 +57,10 @@ public final class UserConverter {
         vo.setNickname(user.getNickname());
         vo.setRole(user.getRole());
         vo.setRoleDesc(roleDesc(user.getRole()));
+        vo.setCanteenId(user.getCanteenId());
+        vo.setStallId(user.getStallId());
         vo.setStatus(user.getStatus());
-        vo.setStatusDesc(user.getStatus() != null && user.getStatus() == 1 ? "启用" : "禁用");
+        vo.setStatusDesc(statusDesc(user.getStatus()));
         vo.setCredit(user.getCredit());
         vo.setCreateTime(DateUtil.format(user.getCreateTime()));
         vo.setLastLoginTime(DateUtil.format(user.getLastLoginTime()));
@@ -67,5 +70,22 @@ public final class UserConverter {
     private static String roleDesc(String role) {
         RoleEnum roleEnum = RoleEnum.fromName(role);
         return roleEnum == null ? role : roleEnum.getDesc();
+    }
+
+    /** 0 禁用、1 启用、2 待审核、3 已驳回。 */
+    private static String statusDesc(Integer status) {
+        if (status == null) {
+            return "未知";
+        }
+        switch (status) {
+            case 1:
+                return "启用";
+            case 2:
+                return "待审核";
+            case 3:
+                return "已驳回";
+            default:
+                return "禁用";
+        }
     }
 }

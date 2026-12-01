@@ -17,6 +17,8 @@ public class SysUser implements Serializable {
     private String phoneEnc;
     private String phoneHash;
     private String role;
+    /** 商家所属食堂；邀请码只限定食堂，店铺由商家审核通过后自行上传。 */
+    private Integer canteenId;
     private Long stallId;
     private String avatar;
     private Integer credit;
@@ -83,6 +85,14 @@ public class SysUser implements Serializable {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public Integer getCanteenId() {
+        return canteenId;
+    }
+
+    public void setCanteenId(Integer canteenId) {
+        this.canteenId = canteenId;
     }
 
     public Long getStallId() {

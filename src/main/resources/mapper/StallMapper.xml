@@ -9,12 +9,15 @@
         <result column="floor_no" property="floorNo"/>
         <result column="name" property="name"/>
         <result column="category" property="category"/>
+        <result column="description" property="description"/>
         <result column="manager_id" property="managerId"/>
         <result column="status" property="status"/>
+        <result column="sort" property="sort"/>
         <result column="dish_cnt" property="dishCnt"/>
         <result column="avg_score" property="avgScore"/>
     </resultMap>
 
+    <!-- 前台级联：只取启用档口，按食堂、楼层、自定义排序。 -->
     <select id="selectOptions" resultType="com.fugs.eat.vo.StallOptionVO">
         SELECT s.id, s.name, s.canteen_id, c.name AS canteen_name, s.floor_no, s.category
         FROM stall s
@@ -23,15 +26,109 @@
         <if test="canteenId != null">
             AND s.canteen_id = #{canteenId}
         </if>
-        ORDER BY s.canteen_id, s.floor_no, s.id
+        ORDER BY s.canteen_id, s.floor_no, s.sort, s.id
     </select>
 
     <select id="selectById" resultMap="StallResultMap">
-        SELECT id, canteen_id, floor_no, name, category, manager_id, status, dish_cnt, avg_score
+        SELECT id, canteen_id, floor_no, name, category, description, manager_id,
+               status, sort, dish_cnt, avg_score
         FROM stall
         WHERE id = #{id}
         LIMIT 1
     </select>
+
+    <!-- 后台列表：左连食堂、左连负责人；关键字只匹配档口名。 -->
+    <select id="selectAdminList" resultType="com.fugs.eat.vo.AdminStallVO">
+        SELECT s.id, s.canteen_id, c.name AS canteen_name, s.floor_no, s.name, s.category,
+               s.description, s.manager_id, u.nickname AS manager_name, s.status, s.sort,
+               s.dish_cnt, s.avg_score
+        FROM stall s
+        JOIN canteen c ON c.id = s.canteen_id
+        LEFT JOIN sys_user u ON u.id = s.manager_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND s.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="canteenId != null">
+                AND s.canteen_id = #{canteenId}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+        ORDER BY s.canteen_id, s.floor_no, s.sort, s.id
+    </select>
+
+    <select id="countSameName" resultType="int">
+        SELECT COUNT(*)
+        FROM stall
+        WHERE canteen_id = #{canteenId}
+          AND floor_no = #{floorNo}
+          AND name = #{name}
+        <if test="excludeId != null">
+            AND id &lt;&gt; #{excludeId}
+        </if>
+    </select>
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.Stall"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO stall
+            (canteen_id, floor_no, name, category, description, status, sort)
+        VALUES
+            (#{canteenId}, #{floorNo}, #{name}, #{category}, #{description}, #{status}, #{sort})
+    </insert>
+
+    <update id="update" parameterType="com.fugs.eat.entity.Stall">
+        UPDATE stall
+        SET canteen_id  = #{canteenId},
+            floor_no    = #{floorNo},
+            name        = #{name},
+            category    = #{category},
+            description = #{description},
+            status      = #{status},
+            sort        = #{sort}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE stall
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 负责人候选：未绑定任意档口，或已经绑定当前档口。 -->
+    <select id="selectManagerCandidates" resultType="com.fugs.eat.entity.SysUser">
+        SELECT id, username, nickname, role, stall_id, status
+        FROM sys_user
+        WHERE role = 'STALL'
+          AND deleted = 0
+          AND status = 1
+          AND (stall_id IS NULL
+            <if test="stallId != null">
+                OR stall_id = #{stallId}
+            </if>
+            )
+        ORDER BY stall_id IS NOT NULL, id
+    </select>
+
+    <select id="selectUserById" resultType="com.fugs.eat.entity.SysUser">
+        SELECT id, username, nickname, role, stall_id, status, deleted
+        FROM sys_user
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <update id="updateManager">
+        UPDATE stall
+        SET manager_id = #{managerId,jdbcType=BIGINT}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateUserStall">
+        UPDATE sys_user
+        SET stall_id = #{stallId,jdbcType=BIGINT}
+        WHERE id = #{userId}
+    </update>
 
     <update id="refreshAggregate">
         UPDATE stall s

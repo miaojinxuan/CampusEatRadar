@@ -13,6 +13,7 @@ import com.fugs.eat.common.result.PageResult;
 import com.fugs.eat.common.result.ResultCode;
 import com.fugs.eat.dto.DishQueryDTO;
 import com.fugs.eat.dto.DishSaveDTO;
+import com.fugs.eat.entity.Canteen;
 import com.fugs.eat.service.DishService;
 import com.fugs.eat.service.TagService;
 import com.fugs.eat.vo.DishCardVO;
@@ -117,26 +118,45 @@ public class AdminDishController {
         query.setVisibleOnly(false);
         query.setPageSize(10);
         if (stall) {
-            // 档口只能看自己档口的菜
+            // 商家尚未上传店铺时，先去店铺页；不在这里退化成“看全部”
+            if (operator.getStallId() == null) {
+                return "redirect:/merchant/stall";
+            }
             query.setStallId(operator.getStallId());
             query.setCanteenId(null);
         }
 
         PageResult<DishCardVO> page = dishService.list(query);
         List<StallOptionVO> stalls = dishService.listStalls(null);
+        List<Canteen> canteens = dishService.listCanteens();
         if (stall) {
-            List<StallOptionVO> own = new ArrayList<>();
+            StallOptionVO own = null;
             for (StallOptionVO option : stalls) {
                 if (option.getId().equals(operator.getStallId())) {
-                    own.add(option);
+                    own = option;
+                    break;
                 }
             }
-            stalls = own;
+            if (own == null) {
+                return "redirect:/merchant/stall";
+            }
+            stalls = new ArrayList<>();
+            stalls.add(own);
+
+            // 食堂筛选锁定为档口所属食堂，避免商家看到其他食堂选项
+            List<Canteen> ownCanteens = new ArrayList<>();
+            for (Canteen canteen : canteens) {
+                if (canteen.getId().equals(own.getCanteenId())) {
+                    ownCanteens.add(canteen);
+                    break;
+                }
+            }
+            canteens = ownCanteens;
         }
 
         model.addAttribute("page", page);
         model.addAttribute("query", query);
-        model.addAttribute("canteens", dishService.listCanteens());
+        model.addAttribute("canteens", canteens);
         model.addAttribute("stalls", stalls);
         model.addAttribute("mealTypes", MealTypeEnum.values());
         model.addAttribute("meatTypes", MeatTypeEnum.values());

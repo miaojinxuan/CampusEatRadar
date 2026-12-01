@@ -10,4 +10,12 @@
         ORDER BY sort, id
     </select>
 
+    <select id="selectById" resultType="com.fugs.eat.entity.Canteen">
+        SELECT id, name, area, floors, open_time, status, sort
+        FROM canteen
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+
 </mapper>

@@ -95,6 +95,14 @@ public class AuthServiceImpl implements AuthService {
         }
 
         if (user.getStatus() == null || user.getStatus() != 1) {
+            if (user.getStatus() != null && user.getStatus() == 2) {
+                throw new BusinessException(ResultCode.FORBIDDEN.getCode(),
+                        "账号待审核，请等待管理员审核通过");
+            }
+            if (user.getStatus() != null && user.getStatus() == 3) {
+                throw new BusinessException(ResultCode.FORBIDDEN.getCode(),
+                        "入驻申请未通过，请联系管理员");
+            }
             throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "账号已被禁用");
         }
 
@@ -154,24 +162,46 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException("用户名已存在");
         }
 
-        // 邀请码为空 = 普通学生；非空时校验通过才升管理员，失败直接抛出，不创建账号
+        // 邀请码为空 = 普通学生；管理员码 = 管理员；食堂商家码 = 商家，默认待审核。
+        // 商家只绑定食堂，具体店铺（档口）审核通过后由商家自助上传，故此处 stallId 留空。
         InviteCodeVO invite = inviteCodeService.verify(trim(dto.getAdminInviteCode()), clientIp);
-        String role = invite == null ? RoleEnum.STUDENT.name() : RoleEnum.ADMIN.name();
+        String role = RoleEnum.STUDENT.name();
+        Integer canteenId = null;
+        int status = 1;
+        if (invite != null) {
+            if (RoleEnum.STALL.name().equals(invite.getRole())) {
+                role = RoleEnum.STALL.name();
+                canteenId = invite.getCanteenId();
+                status = 2;
+            } else {
+                role = RoleEnum.ADMIN.name();
+            }
+        }
 
         SysUser user = new SysUser();
         user.setUsername(username);
         user.setNickname(nickname);
-        // 只存 BCrypt 哈希，新用户默认启用
+        // 只存 BCrypt 哈希；商家账号默认待审核，学生与管理员直接启用
         user.setPassword(ENCODER.encode(password));
         user.setRole(role);
+        user.setCanteenId(canteenId);
+        user.setStallId(null);
         user.setCredit(100);
-        user.setStatus(1);
+        user.setStatus(status);
         userMapper.insert(user);
 
         if (invite != null) {
-            operationLogService.record("注册", "REGISTER_ADMIN", user.getId(),
-                    "邀请码注册 批次=" + invite.getBatch() + " 签发人=" + invite.getIssuerId(),
-                    null, clientIp);
+            if (RoleEnum.STALL.name().equals(invite.getRole())) {
+                operationLogService.record("注册", "REGISTER_STALL", user.getId(),
+                        "商家入驻待审核 食堂=" + invite.getCanteenName() + "(" + invite.getCanteenId() + ")"
+                                + " 批次=" + invite.getBatch() + " 签发人=" + invite.getIssuerId()
+                                + " 店铺待商家自助上传",
+                        null, clientIp);
+            } else {
+                operationLogService.record("注册", "REGISTER_ADMIN", user.getId(),
+                        "邀请码注册 批次=" + invite.getBatch() + " 签发人=" + invite.getIssuerId(),
+                        null, clientIp);
+            }
         }
     }
 
