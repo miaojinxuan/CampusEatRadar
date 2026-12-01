@@ -63,6 +63,13 @@
                        autocomplete="new-password" placeholder="再输入一次" required>
             </div>
 
+            <div class="form-group">
+                <label class="form-label" for="adminInviteCode">管理员邀请码（选填）</label>
+                <input class="form-input" id="adminInviteCode" name="adminInviteCode" type="password"
+                       autocomplete="off" maxlength="64" placeholder="仅管理员入职时填写">
+                <p class="form-help">留空即注册为学生账号；填写有效邀请码将注册为管理员。</p>
+            </div>
+
             <div class="form-actions">
                 <button class="btn btn-primary" type="submit">注册</button>
             </div>

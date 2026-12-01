@@ -84,6 +84,9 @@
             <li>
                 <a class="${active == 'notices' ? 'active' : ''}" href="${ctx}/admin/notices">公告管理</a>
             </li>
+            <li>
+                <a class="${active == 'invite' ? 'active' : ''}" href="${ctx}/admin/invite">邀请码</a>
+            </li>
         </ul>
     </nav>
     <div class="admin-sidebar-foot">

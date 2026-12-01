@@ -92,11 +92,12 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public String register(RegisterDTO dto, Model model) {
+    public String register(RegisterDTO dto, HttpServletRequest request, Model model) {
         model.addAttribute("username", dto.getUsername());
         model.addAttribute("nickname", dto.getNickname());
         try {
-            authService.register(dto);
+            // 邀请码只透传给服务层校验，不回显到 Model，避免泄露到页面
+            authService.register(dto, IpUtil.getClientIp(request));
             model.asMap().clear();
             return "redirect:/login?registered=1";
         } catch (BusinessException e) {

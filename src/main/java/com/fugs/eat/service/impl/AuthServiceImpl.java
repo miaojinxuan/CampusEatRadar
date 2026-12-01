@@ -10,6 +10,9 @@ import com.fugs.eat.dto.RegisterDTO;
 import com.fugs.eat.entity.SysUser;
 import com.fugs.eat.mapper.SysUserMapper;
 import com.fugs.eat.service.AuthService;
+import com.fugs.eat.service.InviteCodeService;
+import com.fugs.eat.service.OperationLogService;
+import com.fugs.eat.vo.InviteCodeVO;
 import com.fugs.eat.vo.LoginUserVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -45,6 +48,12 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private SysUserMapper userMapper;
+
+    @Autowired
+    private InviteCodeService inviteCodeService;
+
+    @Autowired
+    private OperationLogService operationLogService;
 
     /** 连续失败多少次后锁定。 */
     @Value("${auth.login.fail-limit:5}")
@@ -111,13 +120,16 @@ public class AuthServiceImpl implements AuthService {
     }
 
     /**
-     * 注册普通学生账号。校验用户名格式、密码长度与两次一致、昵称长度、用户名唯一；
+     * 注册账号。校验用户名格式、密码长度与两次一致、昵称长度、用户名唯一；
      * 密码 BCrypt 加密后落库，初始信誉 100、状态 1 启用。
+     * <p>
+     * 邀请码非空时先校验：通过则角色为 ADMIN，不通过直接报错；为空则注册为学生。
+     * 管理员注册成功后写一条审计日志，只记录批次与签发人，不记录码原文。
      * 并发注册同名时由数据库唯一索引兜底。
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void register(RegisterDTO dto) {
+    public void register(RegisterDTO dto, String clientIp) {
         String username = trim(dto.getUsername());
         String nickname = trim(dto.getNickname());
         String password = dto.getPassword();
@@ -142,15 +154,25 @@ public class AuthServiceImpl implements AuthService {
             throw new BusinessException("用户名已存在");
         }
 
+        // 邀请码为空 = 普通学生；非空时校验通过才升管理员，失败直接抛出，不创建账号
+        InviteCodeVO invite = inviteCodeService.verify(trim(dto.getAdminInviteCode()), clientIp);
+        String role = invite == null ? RoleEnum.STUDENT.name() : RoleEnum.ADMIN.name();
+
         SysUser user = new SysUser();
         user.setUsername(username);
         user.setNickname(nickname);
-        // 只存 BCrypt 哈希，role 固定为学生，新用户默认启用
+        // 只存 BCrypt 哈希，新用户默认启用
         user.setPassword(ENCODER.encode(password));
-        user.setRole(RoleEnum.STUDENT.name());
+        user.setRole(role);
         user.setCredit(100);
         user.setStatus(1);
         userMapper.insert(user);
+
+        if (invite != null) {
+            operationLogService.record("注册", "REGISTER_ADMIN", user.getId(),
+                    "邀请码注册 批次=" + invite.getBatch() + " 签发人=" + invite.getIssuerId(),
+                    null, clientIp);
+        }
     }
 
     /** 敏感操作前的二次密码校验，不产生会话副作用。 */

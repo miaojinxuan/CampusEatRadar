@@ -1,0 +1,89 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>邀请码 · 福工商干饭雷达</title>
+    <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css">
+</head>
+<body class="admin-body">
+
+<div class="admin-shell">
+    <jsp:include page="common/sidebar.jsp">
+        <jsp:param name="active" value="invite"/>
+    </jsp:include>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1>管理员邀请码</h1>
+                <p class="muted">无状态签名码，不落库；注册页填对即注册为管理员。</p>
+            </div>
+            <div>
+                <span class="muted"><c:out value="${sessionScope.loginUser.nickname}"/></span>
+                <a class="btn btn-ghost btn-sm" href="${ctx}/logout">退出</a>
+            </div>
+        </div>
+
+        <section class="admin-card">
+            <div class="admin-card-head">
+                <h2>生成邀请码</h2>
+                <span class="muted">有效期越短越安全</span>
+            </div>
+
+            <c:choose>
+                <c:when test="${inviteEnabled}">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="inviteTtl">有效期</label>
+                            <select class="form-select" id="inviteTtl">
+                                <option value="2">2 小时</option>
+                                <option value="12">12 小时</option>
+                                <option value="24" selected>24 小时</option>
+                                <option value="72">72 小时</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-primary" id="inviteGenerateBtn" type="button"
+                                    data-ctx="${ctx}">生成邀请码</button>
+                        </div>
+                    </div>
+
+                    <div id="inviteError" class="alert alert-error" role="alert" hidden></div>
+
+                    <div id="inviteResult" hidden>
+                        <div class="form-group">
+                            <label class="form-label" for="inviteCode">邀请码（仅本次显示）</label>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                <input class="form-input" id="inviteCode" type="text" readonly
+                                       style="flex:1;min-width:260px;font-family:Consolas,Menlo,monospace;letter-spacing:.05em;">
+                                <button class="btn btn-ghost" id="inviteCopyBtn" type="button">复制</button>
+                            </div>
+                            <p class="form-help" id="inviteMeta"></p>
+                        </div>
+                    </div>
+
+                    <p class="form-help">
+                        邀请码只存在于本页面，刷新即消失；服务端只保存签名密钥，不保存码。
+                        码泄露时可更换密钥让全部历史码立即失效。
+                    </p>
+                </c:when>
+                <c:otherwise>
+                    <div class="alert alert-error">
+                        邀请码功能未开启：请配置 admin.invite.secret，或保证用户主目录下
+                        .local/share/campus-eat 目录可写。
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </section>
+    </main>
+</div>
+
+<script src="${ctx}/static/js/admin-invite.js"></script>
+</body>
+</html>

@@ -9,6 +9,8 @@ public class RegisterDTO {
     private String nickname;
     private String password;
     private String confirmPassword;
+    /** 选填：填写有效管理员邀请码则注册为管理员。 */
+    private String adminInviteCode;
 
     public String getUsername() {
         return username;
@@ -40,5 +42,13 @@ public class RegisterDTO {
 
     public void setConfirmPassword(String confirmPassword) {
         this.confirmPassword = confirmPassword;
+    }
+
+    public String getAdminInviteCode() {
+        return adminInviteCode;
+    }
+
+    public void setAdminInviteCode(String adminInviteCode) {
+        this.adminInviteCode = adminInviteCode;
     }
 }
