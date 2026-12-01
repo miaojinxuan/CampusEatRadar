@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.ReviewAppealMapper">
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.ReviewAppeal"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review_appeal (review_id, user_id, content)
+        VALUES (#{reviewId}, #{userId}, #{content})
+    </insert>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.ReviewAppeal">
+        SELECT id, review_id, user_id, content, status, handler_id, handle_time, create_time
+        FROM review_appeal
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="countPending" resultType="int">
+        SELECT COUNT(*) FROM review_appeal WHERE status = 0
+    </select>
+
+    <select id="countPendingByReview" resultType="int">
+        SELECT COUNT(*) FROM review_appeal WHERE review_id = #{reviewId} AND status = 0
+    </select>
+
+    <update id="updateStatus">
+        UPDATE review_appeal
+        SET status = #{status},
+            handler_id = #{handlerId},
+            handle_time = NOW()
+        WHERE id = #{id}
+          AND status = 0
+    </update>
+
+    <select id="selectPage" resultType="com.fugs.eat.vo.AppealItemVO">
+        SELECT ap.id, ap.review_id, ap.user_id, ap.content, ap.status,
+               DATE_FORMAT(ap.create_time, '%Y-%m-%d %H:%i') AS create_time,
+               r.content AS review_content, r.score_overall,
+               r.visible_status, r.deleted,
+               d.id AS dish_id, d.name AS dish_name,
+               u.nickname AS user_nickname
+        FROM review_appeal ap
+        JOIN review r ON r.id = ap.review_id
+        JOIN dish d ON d.id = r.dish_id
+        JOIN sys_user u ON u.id = ap.user_id
+        <where>
+            <if test="status != null">
+                ap.status = #{status}
+            </if>
+        </where>
+        ORDER BY ap.create_time DESC, ap.id DESC
+    </select>
+
+</mapper>

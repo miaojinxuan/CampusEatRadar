@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.BuddyApplyMapper">
+
+    <!--
+      M13 搭子申请。uk(post_id, user_id) 保证一人一帖一条；
+      status：0 待审 / 1 通过 / 2 拒绝 / 3 取消。
+    -->
+    <insert id="insert" parameterType="com.fugs.eat.entity.BuddyApply"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO buddy_apply (post_id, user_id, message, status)
+        VALUES (#{postId}, #{userId}, #{message}, #{status})
+    </insert>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.BuddyApply">
+        SELECT * FROM buddy_apply WHERE id = #{id} LIMIT 1
+    </select>
+
+    <select id="selectByPostAndUser" resultType="com.fugs.eat.entity.BuddyApply">
+        SELECT * FROM buddy_apply
+        WHERE post_id = #{postId} AND user_id = #{userId}
+        LIMIT 1
+    </select>
+
+    <select id="selectByPost" resultType="com.fugs.eat.vo.BuddyApplyVO">
+        SELECT a.id, a.post_id AS postId, a.user_id AS userId, u.nickname AS userName,
+               a.message, a.status, a.create_time AS createTime
+        FROM buddy_apply a
+                 JOIN sys_user u ON u.id = a.user_id
+        WHERE a.post_id = #{postId}
+        ORDER BY a.status ASC, a.create_time ASC
+    </select>
+
+    <select id="countApproved" resultType="int">
+        SELECT COUNT(*) FROM buddy_apply
+        WHERE post_id = #{postId} AND user_id = #{userId} AND status = 1
+    </select>
+
+    <update id="audit">
+        UPDATE buddy_apply
+        SET status = #{toStatus}, handle_time = NOW()
+        WHERE id = #{id} AND status = #{fromStatus}
+    </update>
+
+</mapper>

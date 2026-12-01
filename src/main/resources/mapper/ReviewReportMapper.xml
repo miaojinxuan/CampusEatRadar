@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.ReviewReportMapper">
+
+    <!-- 举报状态：0 待处理 / 1 已折叠 / 2 已删除 / 3 驳回。 -->
+    <insert id="insert" parameterType="com.fugs.eat.entity.ReviewReport"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review_report (review_id, reporter_id, reason_type, reason)
+        VALUES (#{reviewId}, #{reporterId}, #{reasonType}, #{reason})
+    </insert>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.ReviewReport">
+        SELECT id, review_id, reporter_id, reason_type, reason, status,
+               handler_id, handle_time, create_time
+        FROM review_report
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <!-- 待处理举报数，走 idx_status_time。 -->
+    <select id="countPending" resultType="int">
+        SELECT COUNT(*) FROM review_report WHERE status = 0
+    </select>
+
+    <!-- 处理幂等：仅 status=0 可流转，避免重复处理。 -->
+    <update id="updateStatus">
+        UPDATE review_report
+        SET status = #{status},
+            handler_id = #{handlerId},
+            handle_time = NOW()
+        WHERE id = #{id}
+          AND status = 0
+    </update>
+
+    <!-- 举报列表：JOIN 评价与菜品带出被举报内容；举报人不存在时降级为「匿名同学」。 -->
+    <select id="selectPage" resultType="com.fugs.eat.vo.ReportItemVO">
+        SELECT rp.id, rp.review_id, rp.reason_type, rp.reason, rp.status,
+               DATE_FORMAT(rp.create_time, '%Y-%m-%d %H:%i') AS create_time,
+               r.content AS review_content, r.score_overall, r.audit_status,
+               r.visible_status, r.deleted,
+               d.id AS dish_id, d.name AS dish_name,
+               COALESCE(u.nickname, '匿名同学') AS reporter_name
+        FROM review_report rp
+        JOIN review r ON r.id = rp.review_id
+        JOIN dish d ON d.id = r.dish_id
+        LEFT JOIN sys_user u ON u.id = rp.reporter_id
+        <where>
+            <if test="status != null">
+                rp.status = #{status}
+            </if>
+        </where>
+        ORDER BY rp.create_time DESC, rp.id DESC
+    </select>
+
+</mapper>

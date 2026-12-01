@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.DishNutritionMapper">
+
+    <!--
+      M12 菜品营养。
+      营养值均按“标准一份”存储；source 1~4、confidence 1~3、status 0/1/2。
+      后台列表以 dish 为主表左连，缺失营养的菜也必须出现在列表里。
+    -->
+    <select id="selectEntityByDishId" resultType="com.fugs.eat.entity.DishNutrition">
+        SELECT * FROM dish_nutrition WHERE dish_id = #{dishId} LIMIT 1
+    </select>
+
+    <!-- 列表/详情共用列；update_time 只保留分钟，便于直接展示。 -->
+    <sql id="viewColumns">
+        n.id AS nutrition_id,
+        d.id AS dish_id,
+        d.name AS dish_name,
+        s.name AS stall_name,
+        c.name AS canteen_name,
+        d.price,
+        n.serving_g,
+        n.calories_kcal,
+        n.protein_g,
+        n.fat_g,
+        n.carbs_g,
+        n.fiber_g,
+        n.sodium_mg,
+        n.source,
+        n.confidence,
+        n.status,
+        DATE_FORMAT(n.update_time, '%Y-%m-%d %H:%i') AS update_time
+    </sql>
+
+    <!-- 详情回显：未录入时营养列全为 null，由 Service 判空，不按 0 千卡展示。 -->
+    <select id="selectViewByDishId" resultType="com.fugs.eat.vo.NutritionVO">
+        SELECT <include refid="viewColumns"/>
+        FROM dish d
+        LEFT JOIN dish_nutrition n ON n.dish_id = d.id
+        LEFT JOIN stall s ON s.id = d.stall_id
+        LEFT JOIN canteen c ON c.id = s.canteen_id
+        WHERE d.id = #{dishId}
+          AND d.deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 后台列表：缺失项排最前；status=0 表示缺失，1/2 按营养状态过滤。 -->
+    <select id="selectAdminList" resultType="com.fugs.eat.vo.NutritionVO">
+        SELECT <include refid="viewColumns"/>
+        FROM dish d
+        LEFT JOIN dish_nutrition n ON n.dish_id = d.id
+        LEFT JOIN stall s ON s.id = d.stall_id
+        LEFT JOIN canteen c ON c.id = s.canteen_id
+        WHERE d.deleted = 0
+        <choose>
+            <when test="status != null and status == 0">
+                AND n.id IS NULL
+            </when>
+            <when test="status != null">
+                AND n.status = #{status}
+            </when>
+        </choose>
+        ORDER BY (n.id IS NULL) DESC, d.id ASC
+    </select>
+
+    <!-- 一菜一条：dish_id 唯一键冲突时覆盖更新，提交人与复核人记录本次操作者。 -->
+    <insert id="upsert" parameterType="com.fugs.eat.entity.DishNutrition">
+        INSERT INTO dish_nutrition
+        (dish_id, serving_g, calories_kcal, protein_g, fat_g, carbs_g, fiber_g, sodium_mg,
+         source, confidence, status, submitted_by, reviewed_by)
+        VALUES
+        (#{dishId}, #{servingG}, #{caloriesKcal}, #{proteinG}, #{fatG}, #{carbsG}, #{fiberG},
+         #{sodiumMg}, #{source}, #{confidence}, #{status}, #{submittedBy}, #{reviewedBy})
+        ON DUPLICATE KEY UPDATE
+            serving_g = VALUES(serving_g),
+            calories_kcal = VALUES(calories_kcal),
+            protein_g = VALUES(protein_g),
+            fat_g = VALUES(fat_g),
+            carbs_g = VALUES(carbs_g),
+            fiber_g = VALUES(fiber_g),
+            sodium_mg = VALUES(sodium_mg),
+            source = VALUES(source),
+            confidence = VALUES(confidence),
+            status = VALUES(status),
+            submitted_by = VALUES(submitted_by),
+            reviewed_by = VALUES(reviewed_by)
+    </insert>
+
+    <select id="countActiveDishes" resultType="int">
+        SELECT COUNT(*) FROM dish WHERE deleted = 0 AND status &lt;&gt; 0
+    </select>
+
+    <select id="countCovered" resultType="int">
+        SELECT COUNT(*)
+        FROM dish d
+        JOIN dish_nutrition n ON n.dish_id = d.id
+        WHERE d.deleted = 0
+          AND d.status &lt;&gt; 0
+    </select>
+
+</mapper>

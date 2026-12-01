@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.BuddyPostMapper">
+
+    <!--
+      M13 饭搭子招募帖。dish_id 可空，联表带出菜品/档口/食堂名称。
+      status：0 待审 / 1 招募中 / 2 已满 / 3 已结束 / 4 下线或驳回。
+      对外列表只放行 status=1 且未过期；后台可查全部。
+    -->
+    <sql id="PostColumns">
+        bp.*, u.nickname AS authorName, u.credit AS authorCredit,
+        d.name AS dishName, st.name AS stallName, ct.name AS canteenName
+    </sql>
+
+    <sql id="PostJoins">
+        JOIN sys_user u ON u.id = bp.user_id
+        LEFT JOIN dish d ON d.id = bp.dish_id AND d.deleted = 0
+        LEFT JOIN stall st ON st.id = d.stall_id
+        LEFT JOIN canteen ct ON ct.id = st.canteen_id
+    </sql>
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.BuddyPost"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO buddy_post
+        (user_id, dish_id, title, content, activity_type, location, start_time, max_members,
+         joined_count, status, expire_time)
+        VALUES
+        (#{userId}, #{dishId}, #{title}, #{content}, #{activityType}, #{location}, #{startTime},
+         #{maxMembers}, #{joinedCount}, #{status}, #{expireTime})
+    </insert>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.BuddyPost">
+        SELECT * FROM buddy_post WHERE id = #{id} LIMIT 1
+    </select>
+
+    <select id="selectDetail" resultType="com.fugs.eat.vo.BuddyPostVO">
+        SELECT <include refid="PostColumns"/>
+        FROM buddy_post bp
+        <include refid="PostJoins"/>
+        WHERE bp.id = #{id}
+        LIMIT 1
+    </select>
+
+    <!-- 招募中列表：标签走 EXISTS 子查询，关键字查标题/内容/地点/菜名；上限 200 条交给 Java 排序。 -->
+    <select id="selectRecruiting" resultType="com.fugs.eat.vo.BuddyPostVO">
+        SELECT <include refid="PostColumns"/>
+        FROM buddy_post bp
+        <include refid="PostJoins"/>
+        WHERE bp.status = 1
+          AND bp.expire_time &gt; NOW()
+        <if test="tagId != null">
+            AND EXISTS (SELECT 1 FROM tag_rel r
+                        WHERE r.target_type = 4 AND r.target_id = bp.id AND r.tag_id = #{tagId})
+        </if>
+        <if test="activityType != null">
+            AND bp.activity_type = #{activityType}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (bp.title LIKE CONCAT('%', #{keyword}, '%')
+                OR bp.content LIKE CONCAT('%', #{keyword}, '%')
+                OR bp.location LIKE CONCAT('%', #{keyword}, '%')
+                OR d.name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY bp.start_time ASC
+        LIMIT 200
+    </select>
+
+    <select id="selectMine" resultType="com.fugs.eat.vo.BuddyPostVO">
+        SELECT <include refid="PostColumns"/>
+        FROM buddy_post bp
+        <include refid="PostJoins"/>
+        WHERE bp.user_id = #{userId}
+        ORDER BY bp.create_time DESC
+    </select>
+
+    <select id="selectApplied" resultType="com.fugs.eat.vo.BuddyPostVO">
+        SELECT <include refid="PostColumns"/>,
+               ba.status AS myApplyStatus
+        FROM buddy_apply ba
+                 JOIN buddy_post bp ON bp.id = ba.post_id
+        <include refid="PostJoins"/>
+        WHERE ba.user_id = #{userId}
+          AND ba.status &lt;&gt; 3
+        ORDER BY ba.create_time DESC
+    </select>
+
+    <select id="selectAdminPage" resultType="com.fugs.eat.vo.BuddyPostVO">
+        SELECT <include refid="PostColumns"/>
+        FROM buddy_post bp
+        <include refid="PostJoins"/>
+        <where>
+            <if test="status != null">
+                bp.status = #{status}
+            </if>
+        </where>
+        ORDER BY bp.status ASC, bp.create_time DESC
+    </select>
+
+    <select id="countPending" resultType="int">
+        SELECT COUNT(*) FROM buddy_post WHERE status = 0
+    </select>
+
+    <!-- CAS 状态流转：仅当仍处于 fromStatus 时更新，避免并发覆盖。 -->
+    <update id="updateStatus">
+        UPDATE buddy_post
+        SET status = #{toStatus},
+            audit_reason = #{reason}
+        WHERE id = #{id}
+          AND status = #{fromStatus}
+    </update>
+
+    <update id="closeByOwner">
+        UPDATE buddy_post
+        SET status = 3
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND status IN (1, 2)
+    </update>
+
+    <update id="incrJoined">
+        UPDATE buddy_post SET joined_count = joined_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="markFull">
+        UPDATE buddy_post
+        SET status = 2
+        WHERE id = #{id}
+          AND status = 1
+          AND joined_count &gt;= max_members
+    </update>
+
+    <update id="closeExpired">
+        UPDATE buddy_post
+        SET status = 3
+        WHERE status IN (1, 2)
+          AND expire_time &lt;= NOW()
+    </update>
+
+    <!-- 兴趣标签来源：自己发布的帖子 + 自己申请过的帖子。 -->
+    <select id="selectViewerTagIds" resultType="java.lang.Long">
+        SELECT DISTINCT r.tag_id
+        FROM tag_rel r
+        WHERE r.target_type = 4
+          AND (r.target_id IN (SELECT id FROM buddy_post WHERE user_id = #{userId})
+            OR r.target_id IN (SELECT post_id FROM buddy_apply
+                               WHERE user_id = #{userId} AND status IN (0, 1)))
+    </select>
+
+    <select id="selectPreferredActivity" resultType="java.lang.Integer">
+        SELECT activity_type
+        FROM buddy_post
+        WHERE user_id = #{userId} AND status &lt;&gt; 4
+        GROUP BY activity_type
+        ORDER BY COUNT(*) DESC, MAX(create_time) DESC
+        LIMIT 1
+    </select>
+
+    <!-- 当前用户最常约的菜品，用于“同菜品”加分。 -->
+    <select id="selectPreferredDish" resultType="java.lang.Long">
+        SELECT dish_id
+        FROM buddy_post
+        WHERE user_id = #{userId} AND status &lt;&gt; 4 AND dish_id IS NOT NULL
+        GROUP BY dish_id
+        ORDER BY COUNT(*) DESC, MAX(create_time) DESC
+        LIMIT 1
+    </select>
+
+</mapper>

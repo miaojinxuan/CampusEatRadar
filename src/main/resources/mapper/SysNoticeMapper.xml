@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.SysNoticeMapper">
+
+    <select id="selectAll" resultType="com.fugs.eat.vo.NoticeVO">
+        SELECT id, title, content, type, status,
+               DATE_FORMAT(create_time, '%Y-%m-%d %H:%i') AS create_time,
+               DATE_FORMAT(update_time, '%Y-%m-%d %H:%i') AS update_time
+        FROM sys_notice
+        WHERE deleted = 0
+        ORDER BY status DESC, create_time DESC, id DESC
+    </select>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.SysNotice">
+        SELECT id, title, content, type, status, deleted, create_time, update_time
+        FROM sys_notice
+        WHERE id = #{id}
+          AND deleted = 0
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.SysNotice"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_notice (title, content, type, status)
+        VALUES (#{title}, #{content}, #{type}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.fugs.eat.entity.SysNotice">
+        UPDATE sys_notice
+        SET title = #{title},
+            content = #{content},
+            type = #{type},
+            status = #{status}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <update id="updateStatus">
+        UPDATE sys_notice
+        SET status = #{status}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <update id="softDelete">
+        UPDATE sys_notice
+        SET deleted = 1
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+</mapper>

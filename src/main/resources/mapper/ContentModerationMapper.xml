@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.ContentModerationMapper">
+
+    <insert id="upsert" parameterType="com.fugs.eat.entity.ContentModeration"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO content_moderation
+            (target_type, target_id, user_id, content_hash, risk_score, decision, source,
+             rule_hits, reason, engine_version, created_at)
+        VALUES
+            (#{targetType}, #{targetId}, #{userId}, #{contentHash}, #{riskScore}, #{decision}, #{source},
+             #{ruleHits}, #{reason}, #{engineVersion}, NOW())
+        ON DUPLICATE KEY UPDATE
+            content_hash = VALUES(content_hash),
+            risk_score = VALUES(risk_score),
+            decision = VALUES(decision),
+            source = VALUES(source),
+            rule_hits = VALUES(rule_hits),
+            reason = VALUES(reason),
+            engine_version = VALUES(engine_version),
+            update_time = NOW()
+    </insert>
+
+    <select id="countByHash" resultType="int">
+        SELECT COUNT(*)
+        FROM content_moderation
+        WHERE content_hash = #{hash}
+          AND created_at &gt;= #{since}
+    </select>
+
+    <select id="countViolations" resultType="int">
+        SELECT COUNT(*)
+        FROM content_moderation
+        WHERE user_id = #{userId}
+          AND decision = 3
+          AND created_at &gt;= #{since}
+    </select>
+
+    <select id="countRecentPosts" resultType="int">
+        SELECT COUNT(*)
+        FROM content_moderation
+        WHERE user_id = #{userId}
+          AND created_at &gt;= #{since}
+    </select>
+
+    <select id="selectReason" resultType="java.lang.String">
+        SELECT reason
+        FROM content_moderation
+        WHERE target_type = #{targetType} AND target_id = #{targetId}
+        LIMIT 1
+    </select>
+
+</mapper>

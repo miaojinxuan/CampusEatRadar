@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.StallMapper">
+
+    <resultMap id="StallResultMap" type="com.fugs.eat.entity.Stall">
+        <id column="id" property="id"/>
+        <result column="canteen_id" property="canteenId"/>
+        <result column="floor_no" property="floorNo"/>
+        <result column="name" property="name"/>
+        <result column="category" property="category"/>
+        <result column="manager_id" property="managerId"/>
+        <result column="status" property="status"/>
+        <result column="dish_cnt" property="dishCnt"/>
+        <result column="avg_score" property="avgScore"/>
+    </resultMap>
+
+    <select id="selectOptions" resultType="com.fugs.eat.vo.StallOptionVO">
+        SELECT s.id, s.name, s.canteen_id, c.name AS canteen_name, s.floor_no, s.category
+        FROM stall s
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE s.status = 1
+        <if test="canteenId != null">
+            AND s.canteen_id = #{canteenId}
+        </if>
+        ORDER BY s.canteen_id, s.floor_no, s.id
+    </select>
+
+    <select id="selectById" resultMap="StallResultMap">
+        SELECT id, canteen_id, floor_no, name, category, manager_id, status, dish_cnt, avg_score
+        FROM stall
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <update id="refreshAggregate">
+        UPDATE stall s
+        SET s.dish_cnt = (SELECT COUNT(*) FROM dish d
+                          WHERE d.stall_id = s.id AND d.deleted = 0 AND d.status &lt;&gt; 0),
+            s.avg_score = (SELECT ROUND(AVG(d.avg_score), 2) FROM dish d
+                           WHERE d.stall_id = s.id AND d.deleted = 0 AND d.status &lt;&gt; 0
+                             AND d.avg_score IS NOT NULL)
+        WHERE s.id = #{stallId}
+    </update>
+
+</mapper>

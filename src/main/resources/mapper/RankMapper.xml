@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.RankMapper">
+
+    <!--
+      榜单口径：
+      - rating：bayes_score DESC，score_cnt >= minReviews
+      - hot：pick_cnt DESC（M5 接入 pick_log 后改为近 7 天计数）
+      - value：avg_score / price DESC，score_cnt >= minReviews 且 price > 0
+    -->
+    <!-- 分值表达式三选一，统一别名 rank_score 供排序复用；rating 走 idx_rank(status, bayes_score, score_cnt)。 -->
+    <select id="selectRank" resultType="com.fugs.eat.vo.RankItemVO">
+        SELECT d.id AS dish_id, d.name, d.price, d.avg_score, d.bayes_score,
+               d.score_cnt, d.pick_cnt, d.image_url,
+               s.name AS stall_name, s.floor_no, c.name AS canteen_name,
+        <choose>
+            <when test="type == 'hot'">
+                (SELECT COUNT(*) FROM pick_log p
+                  WHERE p.dish_id = d.id
+                    AND p.pick_date &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)) AS rank_score
+            </when>
+            <when test="type == 'value'">
+                ROUND(COALESCE(d.avg_score, 0) / GREATEST(d.price, 1), 3) AS rank_score
+            </when>
+            <otherwise>
+                COALESCE(d.bayes_score, 0) AS rank_score
+            </otherwise>
+        </choose>
+        FROM dish d
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE d.deleted = 0
+          AND d.status &lt;&gt; 0
+        <if test="type == 'rating'">
+            AND d.score_cnt &gt;= #{minReviews}
+        </if>
+        <if test="type == 'value'">
+            AND d.score_cnt &gt;= #{minReviews}
+            AND d.price &gt; 0
+        </if>
+        <if test="type == 'hot'">
+            AND EXISTS (SELECT 1 FROM pick_log p
+                        WHERE p.dish_id = d.id
+                          AND p.pick_date &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY))
+        </if>
+        <choose>
+            <when test="type == 'hot'">
+                ORDER BY rank_score DESC, d.score_cnt DESC, d.id ASC
+            </when>
+            <when test="type == 'value'">
+                ORDER BY rank_score DESC, d.score_cnt DESC, d.id ASC
+            </when>
+            <otherwise>
+                ORDER BY COALESCE(d.bayes_score, 0) DESC, d.score_cnt DESC, d.id ASC
+            </otherwise>
+        </choose>
+        LIMIT #{limit}
+    </select>
+
+</mapper>

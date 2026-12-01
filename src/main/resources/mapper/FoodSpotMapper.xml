@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.FoodSpotMapper">
+
+    <!--
+      M11 校外宝藏投稿。
+      status：0 待审核 / 1 已发布 / 2 已驳回 / 3 已合并 / 4 已下线。
+      所有查询均带 deleted = 0；dedup_hash 为规范化店名+地址的 SHA-256，
+      唯一键 uk_dedup 负责兜底查重。
+    -->
+    <!-- 投稿落库：status 初始为 0，dedup_hash 由服务端预先算好；唯一键冲突由 Service 转成重复投稿提示。 -->
+    <insert id="insert" parameterType="com.fugs.eat.entity.FoodSpot"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO food_spot
+        (name, category, area_type, address, landmark, lat, lng, price_avg, open_time,
+         cover_url, reason, submitter_id, status, dedup_hash)
+        VALUES
+        (#{name}, #{category}, #{areaType}, #{address}, #{landmark}, #{lat}, #{lng}, #{priceAvg},
+         #{openTime}, #{coverUrl}, #{reason}, #{submitterId}, #{status}, #{dedupHash})
+    </insert>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.FoodSpot">
+        SELECT * FROM food_spot WHERE id = #{id} AND deleted = 0 LIMIT 1
+    </select>
+
+    <!-- 审核/合并前锁行：与 updateStatus 的 fromStatus 条件配合，避免并发改状态。 -->
+    <select id="selectByIdForUpdate" resultType="com.fugs.eat.entity.FoodSpot">
+        SELECT * FROM food_spot WHERE id = #{id} AND deleted = 0 LIMIT 1 FOR UPDATE
+    </select>
+
+    <!-- 查重：命中未删除记录即视为重复投稿（走唯一索引 uk_dedup）。 -->
+    <select id="selectByDedupHash" resultType="com.fugs.eat.entity.FoodSpot">
+        SELECT * FROM food_spot WHERE dedup_hash = #{dedupHash} AND deleted = 0 LIMIT 1
+    </select>
+
+    <!-- 后台待审红点，走 idx_status_time。 -->
+    <select id="countPending" resultType="int">
+        SELECT COUNT(*) FROM food_spot WHERE status = 0 AND deleted = 0
+    </select>
+
+    <!-- CAS 状态流转：仅当仍处于 fromStatus 时更新，防止两个管理员重复审核覆盖结果；handle_time 记录处理时刻。 -->
+    <update id="updateStatus">
+        UPDATE food_spot
+        SET status = #{toStatus},
+            reject_reason = #{rejectReason},
+            handler_id = #{handlerId},
+            handle_time = NOW()
+        WHERE id = #{id}
+          AND status = #{fromStatus}
+          AND deleted = 0
+    </update>
+
+    <!-- 合并：来源软置为「已合并」并记录目标 id；仅待审/已发布可合并，票数与图片由 Service 先行迁移。 -->
+    <update id="updateMerged">
+        UPDATE food_spot
+        SET status = 3,
+            merged_spot_id = #{targetId},
+            handler_id = #{handlerId},
+            handle_time = NOW()
+        WHERE id = #{id}
+          AND status IN (0, 1)
+          AND deleted = 0
+    </update>
+
+    <!-- 合并迁移：把来源票数一次性累加到目标。 -->
+    <update id="addVoteCounts">
+        UPDATE food_spot
+        SET want_cnt = want_cnt + #{want},
+            been_cnt = been_cnt + #{been}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 单票增减：取消投票用 GREATEST 兜底，避免计数变负。 -->
+    <update id="incrWant">
+        UPDATE food_spot SET want_cnt = want_cnt + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrWant">
+        UPDATE food_spot SET want_cnt = GREATEST(want_cnt - 1, 0) WHERE id = #{id}
+    </update>
+
+    <update id="incrBeen">
+        UPDATE food_spot SET been_cnt = been_cnt + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decrBeen">
+        UPDATE food_spot SET been_cnt = GREATEST(been_cnt - 1, 0) WHERE id = #{id}
+    </update>
+
+    <!-- 列表/详情共用列；create_time 统一格式化为分钟精度，减少前端处理。 -->
+    <sql id="voColumns">
+        s.id, s.name, s.category, s.area_type, s.address, s.landmark, s.lat, s.lng,
+        s.price_avg, s.open_time, s.cover_url, s.reason, s.status, s.reject_reason,
+        s.want_cnt, s.been_cnt, s.submitter_id,
+        DATE_FORMAT(s.create_time, '%Y-%m-%d %H:%i') AS create_time
+    </sql>
+
+    <!-- 详情：LEFT JOIN 提交者，昵称缺失时降级为「匿名同学」。 -->
+    <select id="selectDetail" resultType="com.fugs.eat.vo.SpotVO">
+        SELECT <include refid="voColumns"/>,
+               COALESCE(u.nickname, '匿名同学') AS submitter_name
+        FROM food_spot s
+        LEFT JOIN sys_user u ON u.id = s.submitter_id
+        WHERE s.id = #{id} AND s.deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- 公开列表：仅 status=1；排序权重 想看×2 + 吃过×3，权重相同再按时间、id 倒序；走 idx_status_time。 -->
+    <select id="selectPublished" resultType="com.fugs.eat.vo.SpotVO">
+        SELECT <include refid="voColumns"/>
+        FROM food_spot s
+        WHERE s.status = 1 AND s.deleted = 0
+        <if test="category != null">
+            AND s.category = #{category}
+        </if>
+        <if test="areaType != null">
+            AND s.area_type = #{areaType}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (s.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR s.address LIKE CONCAT('%', #{keyword}, '%')
+                 OR s.landmark LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY (s.want_cnt * 2 + s.been_cnt * 3) DESC, s.create_time DESC, s.id DESC
+    </select>
+
+    <!-- 我的投稿：含待审/驳回等全部状态，按提交时间倒序。 -->
+    <select id="selectMine" resultType="com.fugs.eat.vo.SpotVO">
+        SELECT <include refid="voColumns"/>
+        FROM food_spot s
+        WHERE s.submitter_id = #{userId} AND s.deleted = 0
+        ORDER BY s.create_time DESC, s.id DESC
+    </select>
+
+    <!-- 后台列表：status 升序使待审(0)优先，再按时间、id 倒序。 -->
+    <select id="selectAdminPage" resultType="com.fugs.eat.vo.SpotVO">
+        SELECT <include refid="voColumns"/>,
+               COALESCE(u.nickname, '匿名同学') AS submitter_name
+        FROM food_spot s
+        LEFT JOIN sys_user u ON u.id = s.submitter_id
+        <where>
+            s.deleted = 0
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+        ORDER BY s.status ASC, s.create_time DESC, s.id DESC
+    </select>
+
+    <!-- 投稿页输入联想：店名/地址/地标模糊匹配并带 LIMIT；前置 % 无法走索引，仅适用于小结果集。 -->
+    <select id="searchPublished" resultType="com.fugs.eat.vo.SpotVO">
+        SELECT <include refid="voColumns"/>
+        FROM food_spot s
+        WHERE s.status = 1 AND s.deleted = 0
+          AND (s.name LIKE CONCAT('%', #{keyword}, '%')
+               OR s.address LIKE CONCAT('%', #{keyword}, '%')
+               OR s.landmark LIKE CONCAT('%', #{keyword}, '%'))
+        ORDER BY (s.want_cnt * 2 + s.been_cnt * 3) DESC, s.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 相似投稿提示：只看待审/已发布，避免与已驳回、已合并记录产生误判。 -->
+    <select id="selectSimilar" resultType="com.fugs.eat.vo.SpotVO">
+        SELECT <include refid="voColumns"/>
+        FROM food_spot s
+        WHERE s.deleted = 0
+          AND s.status IN (0, 1)
+          AND (s.name LIKE CONCAT('%', #{name}, '%')
+               OR s.address LIKE CONCAT('%', #{name}, '%'))
+        ORDER BY s.status ASC, s.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

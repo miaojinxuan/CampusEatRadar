@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.ReviewMapper">
+
+    <!--
+      评价状态：
+      - audit_status：0 待审 / 1 通过 / 2 驳回 / 3 屏蔽
+      - visible_status：0 正常 / 1 折叠 / 2 置底
+      - deleted 为软删 + deleted_time，作者 5 秒内可撤销
+      - 仅 audit_status=1 且 deleted=0 的评价参与评分与公开展示
+    -->
+    <resultMap id="ReviewResultMap" type="com.fugs.eat.entity.Review">
+        <id column="id" property="id"/>
+        <result column="dish_id" property="dishId"/>
+        <result column="stall_id" property="stallId"/>
+        <result column="user_id" property="userId"/>
+        <result column="score_overall" property="scoreOverall"/>
+        <result column="score_taste" property="scoreTaste"/>
+        <result column="score_portion" property="scorePortion"/>
+        <result column="score_value" property="scoreValue"/>
+        <result column="score_hygiene" property="scoreHygiene"/>
+        <result column="content" property="content"/>
+        <result column="image_urls" property="imageUrls"/>
+        <result column="tags" property="tags"/>
+        <result column="is_anon" property="isAnon"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="reject_reason" property="rejectReason"/>
+        <result column="visible_status" property="visibleStatus"/>
+        <result column="risk_score" property="riskScore"/>
+        <result column="moderation_source" property="moderationSource"/>
+        <result column="moderated_at" property="moderatedAt"/>
+        <result column="append_to" property="appendTo"/>
+        <result column="useful_cnt" property="usefulCnt"/>
+        <result column="report_cnt" property="reportCnt"/>
+        <result column="like_cnt" property="likeCnt"/>
+        <result column="reply_cnt" property="replyCnt"/>
+        <result column="ip_hash" property="ipHash"/>
+        <result column="device_hash" property="deviceHash"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+        <result column="deleted_time" property="deletedTime"/>
+    </resultMap>
+
+    <sql id="ReviewColumns">
+        id, dish_id, stall_id, user_id,
+        score_overall, score_taste, score_portion, score_value, score_hygiene,
+        content, image_urls, tags, is_anon,
+        audit_status, reject_reason, visible_status, risk_score, moderation_source, moderated_at, append_to,
+        useful_cnt, report_cnt, like_cnt, reply_cnt,
+        ip_hash, device_hash,
+        create_time, update_time, deleted, deleted_time
+    </sql>
+
+    <select id="selectById" resultMap="ReviewResultMap">
+        SELECT <include refid="ReviewColumns"/>
+        FROM review
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <select id="selectByIdForUpdate" resultMap="ReviewResultMap">
+        SELECT <include refid="ReviewColumns"/>
+        FROM review
+        WHERE id = #{id}
+        FOR UPDATE
+    </select>
+
+    <!-- 频控：统计同用户同菜品 N 小时内的提交数，走 idx_user_time。 -->
+    <select id="countRecent" resultType="int">
+        SELECT COUNT(*)
+        FROM review
+        WHERE user_id = #{userId}
+          AND dish_id = #{dishId}
+          AND deleted = 0
+          AND create_time &gt; DATE_SUB(NOW(), INTERVAL #{hours} HOUR)
+    </select>
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.Review"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review
+            (dish_id, stall_id, user_id,
+             score_overall, score_taste, score_portion, score_value, score_hygiene,
+             content, image_urls, tags, is_anon,
+             audit_status, reject_reason, visible_status, risk_score, moderation_source, moderated_at,
+             ip_hash, device_hash)
+        VALUES
+            (#{dishId}, #{stallId}, #{userId},
+             #{scoreOverall}, #{scoreTaste}, #{scorePortion}, #{scoreValue}, #{scoreHygiene},
+             #{content}, #{imageUrls}, #{tags}, #{isAnon},
+             #{auditStatus}, #{rejectReason}, #{visibleStatus}, #{riskScore}, #{moderationSource}, #{moderatedAt},
+             #{ipHash}, #{deviceHash})
+    </insert>
+
+    <!-- 作者软删/撤销：带 user_id 限定只能操作自己的评价；5 秒窗口由 Service 用 deleted_time 校验。 -->
+    <update id="softDelete">
+        UPDATE review
+        SET deleted = 1,
+            deleted_time = NOW()
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND deleted = 0
+    </update>
+
+    <update id="restore">
+        UPDATE review
+        SET deleted = 0,
+            deleted_time = NULL
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND deleted = 1
+    </update>
+
+    <!-- 审核幂等：仅 audit_status=0 可流转，避免重复审核覆盖已定结果。 -->
+    <update id="updateAudit">
+        UPDATE review
+        SET audit_status = #{status},
+            reject_reason = #{reason}
+        WHERE id = #{id}
+          AND audit_status = 0
+          AND deleted = 0
+    </update>
+
+    <!-- 有用数：只对已通过且未删除的评价累加。 -->
+    <update id="increaseUseful">
+        UPDATE review
+        SET useful_cnt = useful_cnt + 1
+        WHERE id = #{id}
+          AND deleted = 0
+          AND audit_status = 1
+    </update>
+
+    <select id="selectUsefulCount" resultType="int">
+        SELECT useful_cnt FROM review WHERE id = #{id}
+    </select>
+
+    <update id="increaseReplyCnt">
+        UPDATE review
+        SET reply_cnt = reply_cnt + 1
+        WHERE id = #{id}
+    </update>
+
+    <select id="countByUser" resultType="int">
+        SELECT COUNT(*) FROM review WHERE user_id = #{userId} AND deleted = 0
+    </select>
+
+    <!-- 后台待审红点。 -->
+    <select id="countPending" resultType="int">
+        SELECT COUNT(*) FROM review WHERE audit_status = 0 AND deleted = 0
+    </select>
+
+    <!-- 折叠/置底切换，不改变审核状态。 -->
+    <update id="updateVisibleStatus">
+        UPDATE review
+        SET visible_status = #{visibleStatus}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <!-- 管理员删除：不受作者 5 秒撤销窗口限制。 -->
+    <update id="adminDelete">
+        UPDATE review
+        SET deleted = 1,
+            deleted_time = NOW()
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <!-- 申诉通过恢复：清删除标记并重置为正常展示。 -->
+    <update id="adminRestore">
+        UPDATE review
+        SET deleted = 0,
+            deleted_time = NULL,
+            visible_status = 0
+        WHERE id = #{id}
+    </update>
+
+    <!-- 评分重算原始样本：只取有效评价，时间衰减在 Java 侧计算。 -->
+    <select id="selectScoresByDish" resultType="com.fugs.eat.dto.ReviewScoreDTO">
+        SELECT score_overall, create_time
+        FROM review
+        WHERE dish_id = #{dishId}
+          AND audit_status = 1
+          AND deleted = 0
+    </select>
+
+    <!-- 贝叶斯基准分 C：同餐次在售菜品的有效评价均分。 -->
+    <select id="selectMealTypeAvg" resultType="java.lang.Double">
+        SELECT AVG(r.score_overall)
+        FROM review r
+        JOIN dish d ON d.id = r.dish_id
+        WHERE r.audit_status = 1
+          AND r.deleted = 0
+          AND d.deleted = 0
+          AND d.status &lt;&gt; 0
+          AND d.meal_type = #{mealType}
+    </select>
+
+    <!-- 菜品详情评价列表：审核通过且未被折叠（visible_status=1），置底(2)排最后；匿名评价替换昵称。 -->
+    <select id="selectApprovedByDish" resultType="com.fugs.eat.vo.ReviewVO">
+        SELECT r.id, r.dish_id, r.stall_id,
+               CASE WHEN r.is_anon = 1 THEN '匿名同学' ELSE u.nickname END AS nickname,
+               r.score_overall, r.score_taste, r.score_portion, r.score_value, r.score_hygiene,
+               r.content, r.image_urls, r.tags,
+               r.audit_status, r.visible_status,
+               r.useful_cnt, r.reply_cnt,
+               DATE_FORMAT(r.create_time, '%Y-%m-%d %H:%i') AS create_time
+        FROM review r
+        JOIN sys_user u ON u.id = r.user_id
+        WHERE r.dish_id = #{dishId}
+          AND r.audit_status = 1
+          AND r.deleted = 0
+          AND r.visible_status &lt;&gt; 1
+        ORDER BY COALESCE(r.visible_status, 0) ASC, r.create_time DESC, r.id DESC
+    </select>
+
+    <!-- 我的评价：删除后 5 秒内仍返回供撤销，can_restore 由 deleted_time 判定。 -->
+    <select id="selectMine" resultType="com.fugs.eat.vo.ReviewVO">
+        SELECT r.id, r.dish_id, d.name AS dish_name,
+               r.stall_id, s.name AS stall_name, c.name AS canteen_name,
+               r.score_overall, r.content, r.image_urls, r.tags,
+               r.audit_status, r.reject_reason, r.visible_status,
+               r.useful_cnt, r.reply_cnt,
+               DATE_FORMAT(r.create_time, '%Y-%m-%d %H:%i') AS create_time,
+               r.deleted,
+               CASE WHEN r.deleted = 1 AND r.deleted_time IS NOT NULL
+                         AND TIMESTAMPDIFF(SECOND, r.deleted_time, NOW()) &lt;= 5
+                    THEN 1 ELSE 0 END AS can_restore
+        FROM review r
+        JOIN dish d ON d.id = r.dish_id
+        JOIN stall s ON s.id = r.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE r.user_id = #{userId}
+          AND (r.deleted = 0
+               OR (r.deleted = 1 AND r.deleted_time IS NOT NULL
+                   AND TIMESTAMPDIFF(SECOND, r.deleted_time, NOW()) &lt;= 5))
+        ORDER BY r.create_time DESC, r.id DESC
+    </select>
+
+    <!-- 审核队列：status / source 为空查全部；待审默认按风险分从高到低。 -->
+    <select id="selectAuditQueue" resultType="com.fugs.eat.vo.AuditItemVO">
+        SELECT r.id, r.dish_id, d.name AS dish_name,
+               s.name AS stall_name, c.name AS canteen_name,
+               CASE WHEN r.is_anon = 1 THEN '匿名同学' ELSE u.nickname END AS nickname,
+               r.score_overall, r.content, r.image_urls, r.tags,
+               r.audit_status, r.reject_reason, r.risk_score, r.moderation_source,
+               (SELECT cm.reason FROM content_moderation cm
+                 WHERE cm.target_type = 3 AND cm.target_id = r.id) AS moderation_reason,
+               DATE_FORMAT(r.create_time, '%Y-%m-%d %H:%i') AS create_time
+        FROM review r
+        JOIN dish d ON d.id = r.dish_id
+        JOIN stall s ON s.id = r.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        JOIN sys_user u ON u.id = r.user_id
+        WHERE r.deleted = 0
+        <if test="status != null">
+            AND r.audit_status = #{status}
+        </if>
+        <if test="source != null">
+            AND r.moderation_source = #{source}
+        </if>
+        ORDER BY COALESCE(r.risk_score, 0) DESC, r.create_time DESC, r.id DESC
+    </select>
+
+    <update id="appealToPending">
+        UPDATE review
+        SET audit_status = 0, reject_reason = NULL,
+            moderation_source = 3, moderated_at = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND audit_status IN (2, 3)
+    </update>
+
+    <update id="approveAny">
+        UPDATE review
+        SET audit_status = 1, reject_reason = NULL, visible_status = 0, deleted = 0, deleted_time = NULL
+        WHERE id = #{id}
+    </update>
+
+    <!-- 历史标签重建：只取有标签串且未删除的评价。 -->
+    <select id="selectTagSources" resultType="com.fugs.eat.entity.Review">
+        SELECT id, tags
+        FROM review
+        WHERE deleted = 0
+          AND tags IS NOT NULL
+          AND tags &lt;&gt; ''
+    </select>
+
+</mapper>

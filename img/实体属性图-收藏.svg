@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 542 156" width="542" height="156">
+<rect x="0" y="0" width="542" height="156" fill="#FFFFFF"/>
+<path d="M196.0 78.0 L164.1 78.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<path d="M164.1 78.0 L164.1 52.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<path d="M164.1 52.0 L164.1 104.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<path d="M164.1 52.0 L138.0 52.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<path d="M164.1 104.0 L138.0 104.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<path d="M346.0 78.0 L377.9 78.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<path d="M377.9 78.0 L377.9 52.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<path d="M377.9 52.0 L377.9 104.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<path d="M377.9 52.0 L404.0 52.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<path d="M377.9 104.0 L404.0 104.0" fill="none" stroke="#333" stroke-width="1.0"/>
+<rect x="196.0" y="53.0" width="150.0" height="50.0" fill="#FFFFFF" stroke="#222" stroke-width="1.4"/>
+<ellipse cx="86.0" cy="52.0" rx="52.0" ry="18.0" fill="#FFFFFF" stroke="#222" stroke-width="1.1"/>
+<ellipse cx="86.0" cy="104.0" rx="52.0" ry="18.0" fill="#FFFFFF" stroke="#222" stroke-width="1.1"/>
+<ellipse cx="456.0" cy="52.0" rx="52.0" ry="18.0" fill="#FFFFFF" stroke="#222" stroke-width="1.1"/>
+<ellipse cx="456.0" cy="104.0" rx="52.0" ry="18.0" fill="#FFFFFF" stroke="#222" stroke-width="1.1"/>
+<text x="271.0" y="78.0" text-anchor="middle" dominant-baseline="central" font-size="15" font-family="SimSun,serif" fill="#111">收藏</text>
+<text x="86.0" y="52.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">收藏编号</text>
+<text x="86.0" y="104.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">收藏用户</text>
+<text x="456.0" y="52.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">所藏菜品</text>
+<text x="456.0" y="104.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">收藏时间</text>
+</svg>

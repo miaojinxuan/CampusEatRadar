@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.SysOperationLogMapper">
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.SysOperationLog"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_operation_log
+            (operator_id, operator_name, module, action, target_id, detail, ip)
+        VALUES
+            (#{operatorId}, #{operatorName}, #{module}, #{action}, #{targetId}, #{detail}, #{ip})
+    </insert>
+
+    <select id="selectRecent" resultType="com.fugs.eat.entity.SysOperationLog">
+        SELECT id, operator_id, operator_name, module, action, target_id, detail, ip, create_time
+        FROM sys_operation_log
+        ORDER BY create_time DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

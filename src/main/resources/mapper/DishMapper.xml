@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.DishMapper">
+
+    <resultMap id="DishResultMap" type="com.fugs.eat.entity.Dish">
+        <id column="id" property="id"/>
+        <result column="stall_id" property="stallId"/>
+        <result column="name" property="name"/>
+        <result column="price" property="price"/>
+        <result column="meal_type" property="mealType"/>
+        <result column="meat_type" property="meatType"/>
+        <result column="spicy_level" property="spicyLevel"/>
+        <result column="kcal_min" property="kcalMin"/>
+        <result column="kcal_max" property="kcalMax"/>
+        <result column="tags" property="tags"/>
+        <result column="allergen" property="allergen"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="description" property="description"/>
+        <result column="score_sum" property="scoreSum"/>
+        <result column="score_cnt" property="scoreCnt"/>
+        <result column="avg_score" property="avgScore"/>
+        <result column="bayes_score" property="bayesScore"/>
+        <result column="score_time" property="scoreTime"/>
+        <result column="status" property="status"/>
+        <result column="pick_cnt" property="pickCnt"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 卡片列表列：只取列表需要的字段，避免 SELECT *。 -->
+    <sql id="CardColumns">
+        d.id, d.name, d.price, d.meal_type, d.meat_type, d.spicy_level, d.tags,
+        d.image_url, d.avg_score, d.bayes_score, d.score_cnt, d.status,
+        s.name AS stall_name, s.floor_no, c.name AS canteen_name
+    </sql>
+
+    <!-- 动态过滤：visibleOnly 用于前台隐藏下架/待审，其余条件来自筛选栏；均按参数是否为空拼接。 -->
+    <sql id="CardWhere">
+        WHERE d.deleted = 0
+        <if test="visibleOnly">
+            AND d.status &lt;&gt; 0
+        </if>
+        <if test="status != null">
+            AND d.status = #{status}
+        </if>
+        <if test="canteenId != null">
+            AND s.canteen_id = #{canteenId}
+        </if>
+        <if test="stallId != null">
+            AND d.stall_id = #{stallId}
+        </if>
+        <if test="mealType != null">
+            AND d.meal_type = #{mealType}
+        </if>
+        <if test="meatType != null">
+            AND d.meat_type = #{meatType}
+        </if>
+        <if test="maxPrice != null">
+            AND d.price &lt;= #{maxPrice}
+        </if>
+        <if test="noSpicy != null and noSpicy">
+            AND d.spicy_level = 0
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (d.name LIKE CONCAT('%', #{keyword}, '%')
+                 OR d.tags LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="tagId != null">
+            AND EXISTS (SELECT 1 FROM tag_rel tr
+                        WHERE tr.target_type = 1 AND tr.target_id = d.id AND tr.tag_id = #{tagId})
+        </if>
+    </sql>
+
+    <!-- 排序只走白名单，禁止 ${sort} 拼接；默认按贝叶斯分（含评价数），避免少评价菜品虚高。 -->
+    <sql id="CardOrder">
+        <choose>
+            <when test="sort == 'priceAsc'">ORDER BY d.price ASC, d.id DESC</when>
+            <when test="sort == 'priceDesc'">ORDER BY d.price DESC, d.id DESC</when>
+            <when test="sort == 'new'">ORDER BY d.create_time DESC, d.id DESC</when>
+            <otherwise>ORDER BY COALESCE(d.bayes_score, 0) DESC, d.score_cnt DESC, d.id DESC</otherwise>
+        </choose>
+    </sql>
+
+    <!-- 前台菜品卡片：JOIN 档口与食堂带出位置信息。 -->
+    <select id="selectCards" resultType="com.fugs.eat.vo.DishCardVO">
+        SELECT <include refid="CardColumns"/>
+        FROM dish d
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        <include refid="CardWhere"/>
+        <include refid="CardOrder"/>
+    </select>
+
+    <!-- 详情：在卡片字段基础上补充档口分类、热量区间与过敏原。 -->
+    <select id="selectDetail" resultType="com.fugs.eat.vo.DishDetailVO">
+        SELECT <include refid="CardColumns"/>,
+               d.stall_id, d.description, d.kcal_min, d.kcal_max, d.allergen,
+               s.category,
+               DATE_FORMAT(d.create_time, '%Y-%m-%d') AS create_time
+        FROM dish d
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE d.id = #{id}
+          AND d.deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectById" resultMap="DishResultMap">
+        SELECT id, stall_id, name, price, meal_type, meat_type, spicy_level,
+               kcal_min, kcal_max, tags, allergen, image_url, description,
+               score_sum, score_cnt, avg_score, bayes_score, score_time,
+               status, pick_cnt, create_time, update_time, deleted
+        FROM dish
+        WHERE id = #{id}
+          AND deleted = 0
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.Dish"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO dish
+            (stall_id, name, price, meal_type, meat_type, spicy_level, kcal_min, kcal_max,
+             tags, allergen, image_url, description, status)
+        VALUES
+            (#{stallId}, #{name}, #{price}, #{mealType}, #{meatType}, #{spicyLevel},
+             #{kcalMin}, #{kcalMax}, #{tags}, #{allergen}, #{imageUrl}, #{description}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.fugs.eat.entity.Dish">
+        UPDATE dish
+        SET stall_id    = #{stallId},
+            name        = #{name},
+            price       = #{price},
+            meal_type   = #{mealType},
+            meat_type   = #{meatType},
+            spicy_level = #{spicyLevel},
+            kcal_min    = #{kcalMin},
+            kcal_max    = #{kcalMax},
+            tags        = #{tags},
+            allergen    = #{allergen},
+            image_url   = #{imageUrl},
+            description = #{description},
+            status      = #{status}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <update id="updateStatus">
+        UPDATE dish
+        SET status = #{status}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <update id="updateTags">
+        UPDATE dish
+        SET tags = #{tags}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <!-- 只有 ScoreService 调这里，M2 的增删改不会碰分数 -->
+    <update id="updateScore">
+        UPDATE dish
+        SET score_sum   = #{scoreSum},
+            score_cnt   = #{scoreCnt},
+            avg_score   = #{avgScore},
+            bayes_score = #{bayesScore},
+            score_time  = NOW()
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <!-- 全站重算只取必要列，避免大表全字段扫描。 -->
+    <select id="selectAllForScore" resultType="com.fugs.eat.entity.Dish">
+        SELECT id, meal_type, stall_id
+        FROM dish
+        WHERE deleted = 0
+        ORDER BY id
+    </select>
+
+    <!-- 摇一摇候选：先按条件收敛（meal_type=5 视为通用餐次），excludeIds 用于「再摇一次」去重；排序交给 Java 加权轮盘。 -->
+    <select id="selectPickCandidates" resultType="com.fugs.eat.vo.PickCandidateVO">
+        SELECT d.id, d.name, d.price, d.bayes_score, d.score_cnt, d.pick_cnt, d.image_url,
+               s.name AS stall_name, s.floor_no, c.name AS canteen_name
+        FROM dish d
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE d.deleted = 0
+          AND d.status = 1
+        <if test="q.mealType != null">
+            AND (d.meal_type = #{q.mealType} OR d.meal_type = 5)
+        </if>
+        <if test="q.canteenId != null">
+            AND s.canteen_id = #{q.canteenId}
+        </if>
+        <if test="q.maxPrice != null">
+            AND d.price &lt;= #{q.maxPrice}
+        </if>
+        <if test="q.meatType != null">
+            AND d.meat_type = #{q.meatType}
+        </if>
+        <if test="q.noSpicy != null and q.noSpicy">
+            AND d.spicy_level = 0
+        </if>
+        <if test="excludeIds != null and excludeIds.size() > 0">
+            AND d.id NOT IN
+            <foreach collection="excludeIds" item="eid" open="(" separator="," close=")">
+                #{eid}
+            </foreach>
+        </if>
+        ORDER BY d.id ASC
+    </select>
+
+    <update id="increasePickCnt">
+        UPDATE dish
+        SET pick_cnt = pick_cnt + 1
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <!--
+      相似菜品：共享标签优先，其次同档口；排除自己与下架菜，最多 limit 条。
+      shared 用相关子查询计算，只在 ORDER BY 里用一次，不参与输出。
+    -->
+    <select id="selectSimilar" resultType="com.fugs.eat.vo.DishCardVO">
+        SELECT <include refid="CardColumns"/>
+        FROM dish d
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE d.deleted = 0
+          AND d.status &lt;&gt; 0
+          AND d.id &lt;&gt; #{dishId}
+          AND (EXISTS (SELECT 1
+                       FROM tag_rel r1
+                                JOIN tag_rel r2 ON r1.tag_id = r2.tag_id
+                       WHERE r1.target_type = 1 AND r1.target_id = d.id
+                         AND r2.target_type = 1 AND r2.target_id = #{dishId})
+            OR d.stall_id = (SELECT stall_id FROM dish WHERE id = #{dishId} AND deleted = 0))
+        ORDER BY EXISTS (SELECT 1
+                         FROM tag_rel r1
+                                  JOIN tag_rel r2 ON r1.tag_id = r2.tag_id
+                         WHERE r1.target_type = 1 AND r1.target_id = d.id
+                           AND r2.target_type = 1 AND r2.target_id = #{dishId}) DESC,
+                 COALESCE(d.bayes_score, 0) DESC,
+                 d.score_cnt DESC,
+                 d.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 历史标签重建：只取有标签串的菜，避免全表扫描。 -->
+    <select id="selectTagSources" resultType="com.fugs.eat.entity.Dish">
+        SELECT id, tags
+        FROM dish
+        WHERE deleted = 0
+          AND tags IS NOT NULL
+          AND tags &lt;&gt; ''
+    </select>
+
+</mapper>

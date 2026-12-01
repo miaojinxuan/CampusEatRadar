@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 680 280" width="680" height="280">
+<title>档口功能结构图</title>
+<desc>档口及其下设首页、个人中心、菜品浏览、评分榜单、摇一摇选餐、菜品管理、上下架管理、评价回复、消息通知九项功能的结构图</desc>
+<rect x="290" y="40" width="100" height="44" rx="4" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="340" y="62" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">档口</text>
+<path d="M340 84 L340 115" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M68.0 115 L612.0 115" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M68.0 115 L68.0 140" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M136.0 115 L136.0 140" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M204.0 115 L204.0 140" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M272.0 115 L272.0 140" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M340.0 115 L340.0 140" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M408.0 115 L408.0 140" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M476.0 115 L476.0 140" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M544.0 115 L544.0 140" stroke="#333333" stroke-width="0.8" fill="none"/>
+<path d="M612.0 115 L612.0 140" stroke="#333333" stroke-width="0.8" fill="none"/>
+<rect x="40.0" y="140" width="56" height="120" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="68.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">首</text>
+<text x="68.0" y="210.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">页</text>
+<rect x="108.0" y="140" width="56" height="120" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="136.0" y="170.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">个</text>
+<text x="136.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">人</text>
+<text x="136.0" y="210.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">中</text>
+<text x="136.0" y="230.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">心</text>
+<rect x="176.0" y="140" width="56" height="120" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="204.0" y="170.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">菜</text>
+<text x="204.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">品</text>
+<text x="204.0" y="210.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">浏</text>
+<text x="204.0" y="230.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">览</text>
+<rect x="244.0" y="140" width="56" height="120" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="272.0" y="170.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">评</text>
+<text x="272.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">分</text>
+<text x="272.0" y="210.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">榜</text>
+<text x="272.0" y="230.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">单</text>
+<rect x="312.0" y="140" width="56" height="120" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="340.0" y="160.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">摇</text>
+<text x="340.0" y="180.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">一</text>
+<text x="340.0" y="200.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">摇</text>
+<text x="340.0" y="220.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">选</text>
+<text x="340.0" y="240.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">餐</text>
+<rect x="380.0" y="140" width="56" height="120" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="408.0" y="170.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">菜</text>
+<text x="408.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">品</text>
+<text x="408.0" y="210.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">管</text>
+<text x="408.0" y="230.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">理</text>
+<rect x="448.0" y="140" width="56" height="120" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="476.0" y="160.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">上</text>
+<text x="476.0" y="180.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">下</text>
+<text x="476.0" y="200.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">架</text>
+<text x="476.0" y="220.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">管</text>
+<text x="476.0" y="240.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">理</text>
+<rect x="516.0" y="140" width="56" height="120" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="544.0" y="170.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">评</text>
+<text x="544.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">价</text>
+<text x="544.0" y="210.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">回</text>
+<text x="544.0" y="230.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">复</text>
+<rect x="584.0" y="140" width="56" height="120" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="0.8"/>
+<text x="612.0" y="170.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">消</text>
+<text x="612.0" y="190.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">息</text>
+<text x="612.0" y="210.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">通</text>
+<text x="612.0" y="230.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="sans-serif" fill="#111111">知</text>
+</svg>

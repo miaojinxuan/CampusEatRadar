@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.PickLogMapper">
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.PickLog"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO pick_log
+            (user_id, dish_id, pick_date, meal_type, method, req_id)
+        VALUES
+            (#{userId}, #{dishId}, #{pickDate}, #{mealType}, #{method}, #{reqId})
+    </insert>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.PickLog">
+        SELECT id, user_id, dish_id, pick_date, meal_type, method,
+               eaten, eaten_time, feedback, req_id, create_time
+        FROM pick_log
+        WHERE id = #{id}
+        LIMIT 1
+    </select>
+
+    <sql id="PickResultColumns">
+        p.id AS pick_id, p.req_id, p.dish_id, p.meal_type,
+        p.eaten, p.feedback,
+        DATE_FORMAT(p.pick_date, '%Y-%m-%d') AS pick_date,
+        DATE_FORMAT(p.create_time, '%H:%i') AS create_time,
+        d.name, d.price, d.image_url, d.bayes_score, d.score_cnt,
+        s.name AS stall_name, s.floor_no, c.name AS canteen_name
+    </sql>
+
+    <select id="selectResultByReqId" resultType="com.fugs.eat.vo.PickResultVO">
+        SELECT <include refid="PickResultColumns"/>
+        FROM pick_log p
+        JOIN dish d ON d.id = p.dish_id
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE p.user_id = #{userId}
+          AND p.req_id = #{reqId}
+        LIMIT 1
+    </select>
+
+    <select id="selectToday" resultType="com.fugs.eat.vo.PickResultVO">
+        SELECT <include refid="PickResultColumns"/>
+        FROM pick_log p
+        JOIN dish d ON d.id = p.dish_id
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE p.user_id = #{userId}
+          AND p.pick_date = CURDATE()
+        ORDER BY p.id ASC
+    </select>
+
+    <select id="selectPickDates" resultType="java.time.LocalDate">
+        SELECT DISTINCT pick_date
+        FROM pick_log
+        WHERE user_id = #{userId}
+        ORDER BY pick_date DESC
+        LIMIT 60
+    </select>
+
+    <select id="selectRecentDishIds" resultType="java.lang.Long">
+        SELECT DISTINCT dish_id
+        FROM pick_log
+        WHERE user_id = #{userId}
+          AND create_time &gt;= DATE_SUB(NOW(), INTERVAL #{hours} HOUR)
+    </select>
+
+    <select id="selectDislikedDishIds" resultType="java.lang.Long">
+        SELECT DISTINCT dish_id
+        FROM pick_log
+        WHERE user_id = #{userId}
+          AND feedback = 2
+          AND pick_date &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+    </select>
+
+    <select id="countByUser" resultType="int">
+        SELECT COUNT(*)
+        FROM pick_log
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="countToday" resultType="int">
+        SELECT COUNT(*)
+        FROM pick_log
+        WHERE pick_date = CURDATE()
+    </select>
+
+    <update id="markEaten">
+        UPDATE pick_log
+        SET eaten = 1,
+            eaten_time = NOW()
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND eaten = 0
+    </update>
+
+    <update id="updateFeedback">
+        UPDATE pick_log
+        SET feedback = #{feedback}
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </update>
+
+</mapper>

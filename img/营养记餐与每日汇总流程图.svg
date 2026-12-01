@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1155" width="760" height="1155">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="760" height="1155" fill="#FFFFFF"/>
+<path d="M380.0 53.0 L380.0 86.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 122.0 L380.0 144.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M478.0 184.0 L520.5 184.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M628.0 211.0 L628.0 240.0 L380.0 240.0 L380.0 268.0" fill="none" stroke="#333" stroke-width="1.4"/>
+<path d="M380.0 224.0 L380.0 268.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 304.0 L380.0 338.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 374.0 L380.0 410.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 446.0 L380.0 480.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 516.0 L380.0 538.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M478.0 578.0 L525.5 578.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M628.0 605.0 L628.0 796.0 L380.0 796.0 L380.0 825.0" fill="none" stroke="#333" stroke-width="1.4"/>
+<path d="M380.0 618.0 L380.0 657.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 711.0 L380.0 748.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 784.0 L380.0 825.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 879.0 L380.0 916.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 952.0 L380.0 986.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 1022.0 L380.0 1061.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<ellipse cx="380.0" cy="36.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="255.0" y="86.0" width="250.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<polygon points="380.0,144.0 478.0,184.0 380.0,224.0 282.0,184.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="520.5" y="157.0" width="215.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="225.0" y="268.0" width="310.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="205.0" y="338.0" width="350.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="215.0" y="410.0" width="330.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="255.0" y="480.0" width="250.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<polygon points="380.0,538.0 478.0,578.0 380.0,618.0 282.0,578.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="525.5" y="551.0" width="205.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="205.0" y="657.0" width="350.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="210.0" y="748.0" width="340.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="205.0" y="825.0" width="350.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="220.0" y="916.0" width="320.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="230.0" y="986.0" width="300.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<ellipse cx="380.0" cy="1078.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="380.0" y="36.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">开始</text>
+<text x="380.0" y="104.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">进入「饮食营养」页</text>
+<text x="380.0" y="184.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">已填档案？</text>
+<text x="628.0" y="175.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">填写身高 / 体重 / 年龄 /</text>
+<text x="628.0" y="193.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">活动量 / 目标</text>
+<text x="380.0" y="286.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">计算每日目标热量与三大营养素</text>
+<text x="380.0" y="356.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">展示今日汇总、目标达成率与 7 天趋势</text>
+<text x="380.0" y="428.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">点「记一餐」：选菜品、餐次、份数</text>
+<text x="380.0" y="498.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">每人每天限流 60 次</text>
+<text x="380.0" y="578.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">clientId 重复？</text>
+<text x="628.0" y="569.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">直接返回当日汇总</text>
+<text x="628.0" y="587.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">幂等，不重复写入</text>
+<text x="380.0" y="675.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">菜品须已录入营养，缺数据不按 0 计</text>
+<text x="380.0" y="693.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">营养快照 = 单份营养 × 份数</text>
+<text x="380.0" y="766.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">写入 meal_log，client_id 唯一索引兜底</text>
+<text x="380.0" y="843.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">汇总当日：四大项求和</text>
+<text x="380.0" y="861.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">目标 / 剩余 / 达成百分比 + 常吃快捷</text>
+<text x="380.0" y="934.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">近 7 天趋势，无记录日期补 0</text>
+<text x="380.0" y="1004.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">标记画像数据已变，等待重算</text>
+<text x="380.0" y="1078.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">结束</text>
+<text x="494.0" y="168.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">否</text>
+<text x="394.0" y="238.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">是</text>
+<text x="494.0" y="562.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">是</text>
+<text x="394.0" y="632.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">否</text>
+</svg>

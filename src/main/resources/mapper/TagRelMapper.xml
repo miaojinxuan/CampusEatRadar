@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.TagRelMapper">
+
+    <!--
+      M13 标签关联：菜品(1) / 评价(2) / 饭搭子(4)；唯一键 uk_tag_target 保证幂等。
+    -->
+    <insert id="insert" parameterType="com.fugs.eat.entity.TagRel"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tag_rel (tag_id, target_type, target_id)
+        VALUES (#{tagId}, #{targetType}, #{targetId})
+    </insert>
+
+    <delete id="deleteByTagId">
+        DELETE FROM tag_rel WHERE tag_id = #{tagId}
+    </delete>
+
+    <delete id="deleteByTarget">
+        DELETE FROM tag_rel WHERE target_type = #{targetType} AND target_id = #{targetId}
+    </delete>
+
+    <select id="countByTagId" resultType="int">
+        SELECT COUNT(*) FROM tag_rel WHERE tag_id = #{tagId}
+    </select>
+
+    <select id="selectByTagId" resultType="com.fugs.eat.entity.TagRel">
+        SELECT * FROM tag_rel WHERE tag_id = #{tagId}
+    </select>
+
+    <select id="selectTagsByTarget" resultType="com.fugs.eat.vo.TagVO">
+        SELECT t.id, t.name, t.scope, t.status, t.use_count AS useCount, t.hot_score AS hotScore
+        FROM tag_rel r
+                 JOIN tag t ON t.id = r.tag_id
+        WHERE r.target_type = #{targetType} AND r.target_id = #{targetId}
+        ORDER BY t.scope ASC, t.id ASC
+    </select>
+
+    <select id="selectTagsByTargets" resultType="com.fugs.eat.vo.TagVO">
+        SELECT r.target_id AS targetId,
+               t.id, t.name, t.scope, t.status, t.use_count AS useCount, t.hot_score AS hotScore
+        FROM tag_rel r
+                 JOIN tag t ON t.id = r.tag_id
+        WHERE r.target_type = #{targetType}
+          AND r.target_id IN
+        <foreach collection="targetIds" item="tid" open="(" separator="," close=")">
+            #{tid}
+        </foreach>
+        ORDER BY r.target_id ASC, t.scope ASC, t.id ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,33 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# 日志与运行产物
+logs/
+*.log
+
+# 本地上传目录（生产环境在 webapp 之外）
+upload/
+
+# 密钥：只提交 secret.properties.example
+secret.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 课程报告与设计素材：仓库只存放代码与设计文档
+*.doc
+*.docx
+docs/backup/
+docs/ui-style-gallery/

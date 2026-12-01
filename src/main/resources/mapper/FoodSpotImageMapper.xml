@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.FoodSpotImageMapper">
+
+    <insert id="batchInsert">
+        INSERT INTO food_spot_image (spot_id, url, sort)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.spotId}, #{item.url}, #{item.sort})
+        </foreach>
+    </insert>
+
+    <select id="selectUrls" resultType="string">
+        SELECT url FROM food_spot_image
+        WHERE spot_id = #{spotId}
+        ORDER BY sort ASC, id ASC
+    </select>
+
+    <insert id="copyToTarget">
+        INSERT INTO food_spot_image (spot_id, url, sort, create_time)
+        SELECT #{targetId}, url, sort, create_time
+        FROM food_spot_image
+        WHERE spot_id = #{oldId}
+    </insert>
+
+    <delete id="deleteBySpotId">
+        DELETE FROM food_spot_image WHERE spot_id = #{spotId}
+    </delete>
+
+</mapper>

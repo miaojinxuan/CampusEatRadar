@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 942" width="1120" height="942">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="1120" height="942" fill="#FFFFFF"/>
+<path d="M425.0 176.0 L425.0 202.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M615.0 202.0 L615.0 176.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M425.0 294.0 L425.0 320.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M615.0 320.0 L615.0 294.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M425.0 412.0 L425.0 438.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M615.0 438.0 L615.0 412.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M425.0 530.0 L425.0 556.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M615.0 556.0 L615.0 530.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M215.0 366.0 L238.0 366.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M800.0 366.0 L845.0 366.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M300.0 784.0 L365.0 784.0 L365.0 774.0 L430.0 774.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M300.0 828.0 L405.0 828.0 L405.0 856.0 L430.0 856.0" fill="none" stroke="#333" stroke-width="1.2" marker-end="url(#arrow)"/>
+<rect x="240.0" y="90.0" width="560.0" height="80.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="240.0" y="208.0" width="560.0" height="80.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="240.0" y="326.0" width="560.0" height="80.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="240.0" y="444.0" width="560.0" height="80.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="240.0" y="562.0" width="560.0" height="62.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="30.0" y="278.0" width="185.0" height="176.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="845.0" y="202.0" width="245.0" height="328.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="70.0" y="738.0" width="230.0" height="114.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="430.0" y="734.0" width="620.0" height="70.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="430.0" y="816.0" width="620.0" height="70.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="520.0" y="114.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="SimSun,serif" fill="#111">表现层</text>
+<text x="520.0" y="138.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">JSP + JSTL 页面与 AJAX / JSON 请求并存</text>
+<text x="520.0" y="158.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">页面全部位于 WEB-INF 下，浏览器无法直接访问</text>
+<text x="520.0" y="232.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="SimSun,serif" fill="#111">控制层 Controller</text>
+<text x="520.0" y="256.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">参数绑定与校验、调用 Service、封装 Result 或返回视图名</text>
+<text x="520.0" y="276.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">拦截器链：登录 → 角色 → 二次认证；异常统一兜底</text>
+<text x="520.0" y="350.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="SimSun,serif" fill="#111">业务层 Service</text>
+<text x="520.0" y="374.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">事务边界、业务规则、归属校验、算法编排</text>
+<text x="520.0" y="394.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">@Transactional 只在 Service 层开启</text>
+<text x="520.0" y="468.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="SimSun,serif" fill="#111">持久层 Mapper</text>
+<text x="520.0" y="492.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">接口 + XML 映射，只负责 SQL 与结果集映射</text>
+<text x="520.0" y="512.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">MyBatis 插件：SQL 兜底拦截、PageHelper 分页</text>
+<text x="520.0" y="586.0" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="SimSun,serif" fill="#111">数据层 MySQL 8.0</text>
+<text x="520.0" y="610.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">utf8mb4 存储中文；主表 + 评分冗余字段 + 索引</text>
+<text x="415.0" y="189.0" text-anchor="end" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">调用</text>
+<text x="625.0" y="189.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">返回</text>
+<text x="415.0" y="307.0" text-anchor="end" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">调用</text>
+<text x="625.0" y="307.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">返回</text>
+<text x="415.0" y="425.0" text-anchor="end" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">调用</text>
+<text x="625.0" y="425.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">返回</text>
+<text x="415.0" y="543.0" text-anchor="end" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">调用</text>
+<text x="625.0" y="543.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">返回</text>
+<text x="122.5" y="300.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">算法包 algorithm</text>
+<text x="122.5" y="328.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">贝叶斯评分</text>
+<text x="122.5" y="350.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">时间衰减</text>
+<text x="122.5" y="372.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">加权随机</text>
+<text x="122.5" y="394.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">匹配与画像</text>
+<text x="122.5" y="416.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">纯函数，无 Spring 依赖</text>
+<text x="122.5" y="438.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">JUnit 可直接测试</text>
+<text x="967.5" y="224.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">横切关注点</text>
+<text x="859.0" y="252.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">登录 / 角色 / 二次认证拦截器</text>
+<text x="859.0" y="274.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">SQL 兜底拦截：拦住无 WHERE</text>
+<text x="859.0" y="296.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">条件的 UPDATE 与 DELETE</text>
+<text x="859.0" y="318.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">全局异常处理 @ControllerAdvice</text>
+<text x="859.0" y="340.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">@RepeatSubmit 防重复提交</text>
+<text x="859.0" y="362.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">安全响应头过滤器</text>
+<text x="859.0" y="384.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">定时任务：评分重算、榜单刷新、</text>
+<text x="859.0" y="406.0" text-anchor="start" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">漂流瓶与搭子过期清理</text>
+<text x="560.0" y="704.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">配置加载链路：web.xml 两个入口，三份 Spring 配置职责分离</text>
+<text x="185.0" y="762.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">web.xml</text>
+<text x="185.0" y="794.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">ContextLoaderListener</text>
+<text x="185.0" y="816.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">→ 加载根容器</text>
+<text x="185.0" y="838.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">DispatcherServlet</text>
+<text x="740.0" y="760.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">spring-dao.xml + spring-service.xml（根容器）</text>
+<text x="740.0" y="788.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">数据源与 MyBatis、事务管理器；Service 与定时任务；@Transactional 在此生效</text>
+<text x="740.0" y="842.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">spring-mvc.xml（MVC 子容器）</text>
+<text x="740.0" y="870.0" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="SimSun,serif" fill="#111">只扫 Controller 与拦截器；视图解析、静态资源、文件上传、拦截器链</text>
+</svg>

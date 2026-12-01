@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xsi:schemaLocation="
+        http://www.springframework.org/schema/beans
+        https://www.springframework.org/schema/beans/spring-beans.xsd
+        http://www.springframework.org/schema/context
+        https://www.springframework.org/schema/context/spring-context.xsd
+        http://www.springframework.org/schema/mvc
+        https://www.springframework.org/schema/mvc/spring-mvc.xsd">
+
+    <!-- 只扫 controller，禁止扫全包（否则 Service 会被创建两次） -->
+    <context:component-scan base-package="com.fugs.eat.controller"/>
+
+    <!-- 拦截器是 MVC 组件 -->
+    <context:component-scan base-package="com.fugs.eat.interceptor"/>
+
+    <!-- @ControllerAdvice 必须被 MVC 容器扫描，否则全局异常不生效 -->
+    <context:component-scan base-package="com.fugs.eat.common.exception"/>
+
+    <!-- Controller 里的 @Value（验证码开关） -->
+    <context:property-placeholder location="classpath:properties/app.properties"
+                                  ignore-unresolvable="true"/>
+
+    <mvc:annotation-driven/>
+
+    <!-- 静态资源交给 Spring MVC，不走 DefaultServlet -->
+    <mvc:resources mapping="/static/**" location="/static/"/>
+
+    <!-- JSP 视图：所有页面在 WEB-INF 下，浏览器不能直接访问 -->
+    <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+        <property name="prefix" value="/WEB-INF/jsp/"/>
+        <property name="suffix" value=".jsp"/>
+    </bean>
+
+    <!-- Bean id 必须叫 multipartResolver，拼错就永远拿不到文件 -->
+    <bean id="multipartResolver"
+          class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+        <property name="maxUploadSize" value="5242880"/>
+        <property name="defaultEncoding" value="UTF-8"/>
+    </bean>
+
+    <!-- 顺序 = 登录 → 角色；二次认证/防重按 M8 再挂 -->
+    <mvc:interceptors>
+        <mvc:interceptor>
+            <mvc:mapping path="/**"/>
+            <!-- 首页是公开落地页，未登录也能看 -->
+            <mvc:exclude-mapping path="/"/>
+            <mvc:exclude-mapping path="/login"/>
+            <!-- M2 菜品浏览与字典、上传图片读取都公开 -->
+            <mvc:exclude-mapping path="/dishes"/>
+            <mvc:exclude-mapping path="/dish/**"/>
+            <!-- 评分分布等菜品只读接口公开 -->
+            <mvc:exclude-mapping path="/api/dish/**"/>
+            <!-- M4 榜单与规则页公开 -->
+            <mvc:exclude-mapping path="/ranks"/>
+            <mvc:exclude-mapping path="/rank/**"/>
+            <mvc:exclude-mapping path="/api/canteens"/>
+            <mvc:exclude-mapping path="/api/stalls"/>
+            <mvc:exclude-mapping path="/upload/**"/>
+            <mvc:exclude-mapping path="/register"/>
+            <mvc:exclude-mapping path="/static/**"/>
+            <mvc:exclude-mapping path="/api/captcha"/>
+            <mvc:exclude-mapping path="/api/health"/>
+            <!-- M11 校外宝藏：列表/详情/查重公开，投稿与投票仍需登录 -->
+            <mvc:exclude-mapping path="/spots"/>
+            <mvc:exclude-mapping path="/spots/**"/>
+            <mvc:exclude-mapping path="/api/spot/search"/>
+            <!-- M13 搭子圈：列表/详情/热门标签公开；new/mine/save 在控制器内兜底校验登录 -->
+            <mvc:exclude-mapping path="/buddy"/>
+            <mvc:exclude-mapping path="/buddy/*"/>
+            <mvc:exclude-mapping path="/api/buddy/tags/hot"/>
+            <mvc:exclude-mapping path="/favicon.ico"/>
+            <ref bean="loginInterceptor"/>
+        </mvc:interceptor>
+        <mvc:interceptor>
+            <mvc:mapping path="/**"/>
+            <ref bean="roleInterceptor"/>
+        </mvc:interceptor>
+        <!-- 高危：全量导出需 5 分钟内二次认证 -->
+        <mvc:interceptor>
+            <mvc:mapping path="/admin/export/**"/>
+            <ref bean="reauthInterceptor"/>
+        </mvc:interceptor>
+    </mvc:interceptors>
+
+</beans>

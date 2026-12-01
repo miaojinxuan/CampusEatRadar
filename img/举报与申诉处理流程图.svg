@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1323" width="760" height="1323">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="760" height="1323" fill="#FFFFFF"/>
+<path d="M380.0 53.0 L380.0 86.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 122.0 L380.0 154.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 190.0 L380.0 217.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 271.0 L380.0 308.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 344.0 L380.0 368.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M282.0 408.0 L140.0 408.0 L140.0 480.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M140.0 552.0 L140.0 603.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 448.0 L380.0 489.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M478.0 408.0 L620.0 408.0 L620.0 489.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 543.0 L380.0 570.0 L380.0 599.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M620.0 543.0 L620.0 570.0 L380.0 570.0" fill="none" stroke="#333" stroke-width="1.4"/>
+<path d="M380.0 653.0 L380.0 681.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 735.0 L380.0 763.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 817.0 L380.0 854.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 890.0 L380.0 914.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M282.0 954.0 L140.0 954.0 L140.0 1027.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M140.0 1081.0 L140.0 1133.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M478.0 954.0 L620.0 954.0 L620.0 1018.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M620.0 1090.0 L620.0 1133.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 994.0 L380.0 1133.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M380.0 1187.0 L380.0 1229.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<ellipse cx="380.0" cy="36.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="235.0" y="86.0" width="290.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="245.0" y="154.0" width="270.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="220.0" y="217.0" width="320.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="245.0" y="308.0" width="270.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<polygon points="380.0,368.0 478.0,408.0 380.0,448.0 282.0,408.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="40.0" y="480.0" width="200.0" height="72.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<ellipse cx="140.0" cy="620.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="255.0" y="489.0" width="250.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="517.5" y="489.0" width="205.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="240.0" y="599.0" width="280.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="230.0" y="681.0" width="300.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="230.0" y="763.0" width="300.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="245.0" y="854.0" width="270.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<polygon points="380.0,914.0 478.0,954.0 380.0,994.0 282.0,954.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="45.0" y="1027.0" width="190.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<ellipse cx="140.0" cy="1150.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="525.0" y="1018.0" width="190.0" height="72.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<ellipse cx="620.0" cy="1150.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="240.0" y="1133.0" width="280.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<ellipse cx="380.0" cy="1246.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="380.0" y="36.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">开始</text>
+<text x="380.0" y="104.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">学生发现违规评价或回应</text>
+<text x="380.0" y="172.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">选择举报类型并填写说明</text>
+<text x="380.0" y="235.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">写入举报记录，状态 = 0 待处理</text>
+<text x="380.0" y="253.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">同一内容同一人只能举报一次</text>
+<text x="380.0" y="326.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">管理员进入后台举报列表</text>
+<text x="380.0" y="408.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">处理动作</text>
+<text x="140.0" y="498.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">驳回举报</text>
+<text x="140.0" y="516.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">评价不改动</text>
+<text x="140.0" y="534.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">举报状态 3</text>
+<text x="140.0" y="620.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">结束</text>
+<text x="380.0" y="507.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">折叠评价</text>
+<text x="380.0" y="525.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">只改可见性不改审核状态</text>
+<text x="620.0" y="507.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">删除评价</text>
+<text x="620.0" y="525.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">软删除并重算评分</text>
+<text x="380.0" y="617.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">条件更新举报状态</text>
+<text x="380.0" y="635.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">返回 0 行说明已被处理</text>
+<text x="380.0" y="699.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">写操作日志</text>
+<text x="380.0" y="717.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">折叠 / 删除时通知评价作者</text>
+<text x="380.0" y="781.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">作者有异议可发起申诉</text>
+<text x="380.0" y="799.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">申诉记录状态 = 0 待处理</text>
+<text x="380.0" y="872.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">管理员进入后台申诉列表</text>
+<text x="380.0" y="954.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">申诉处理</text>
+<text x="140.0" y="1045.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">不通过</text>
+<text x="140.0" y="1063.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">申诉状态 2</text>
+<text x="140.0" y="1150.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">结束</text>
+<text x="620.0" y="1036.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">通过</text>
+<text x="620.0" y="1054.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">评价恢复展示</text>
+<text x="620.0" y="1072.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">重新计入评分</text>
+<text x="620.0" y="1150.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">结束</text>
+<text x="380.0" y="1151.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">条件更新申诉状态</text>
+<text x="380.0" y="1169.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">写日志并通知申诉人</text>
+<text x="380.0" y="1246.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">结束</text>
+<text x="266.0" y="392.0" text-anchor="end" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">驳回</text>
+<text x="394.0" y="462.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">折叠</text>
+<text x="494.0" y="392.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">删除</text>
+<text x="266.0" y="938.0" text-anchor="end" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">不通过</text>
+<text x="494.0" y="938.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">通过</text>
+<text x="394.0" y="1008.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">继续</text>
+</svg>

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.TagMapper">
+
+    <!--
+      M13 标签字典。
+      status：0 待审 / 1 启用 / 2 禁用；scope：1 兴趣 / 2 口味 / 3 场景 / 4 通用。
+      uk(scope, normalized_name) 负责去重，Service 先查后插给出友好提示。
+    -->
+    <insert id="insert" parameterType="com.fugs.eat.entity.Tag"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tag (name, normalized_name, scope, status, use_count, hot_score)
+        VALUES (#{name}, #{normalizedName}, #{scope}, #{status}, #{useCount}, #{hotScore})
+    </insert>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.Tag">
+        SELECT * FROM tag WHERE id = #{id} LIMIT 1
+    </select>
+
+    <select id="selectByScopeAndName" resultType="com.fugs.eat.entity.Tag">
+        SELECT * FROM tag
+        WHERE scope = #{scope} AND normalized_name = #{normalizedName}
+        LIMIT 1
+    </select>
+
+    <select id="selectEnabled" resultType="com.fugs.eat.entity.Tag">
+        SELECT * FROM tag
+        WHERE status = 1
+        <if test="scope != null">
+            AND scope = #{scope}
+        </if>
+        <if test="scope == null">
+            AND scope &lt;&gt; 5
+        </if>
+        ORDER BY scope ASC, hot_score DESC, id ASC
+    </select>
+
+    <select id="selectHot" resultType="com.fugs.eat.entity.Tag">
+        SELECT * FROM tag
+        WHERE status = 1
+          AND scope &lt;&gt; 5
+        ORDER BY hot_score DESC, use_count DESC, id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectAll" resultType="com.fugs.eat.entity.Tag">
+        SELECT * FROM tag ORDER BY scope ASC, id ASC
+    </select>
+
+    <select id="selectAdminList" resultType="com.fugs.eat.entity.Tag">
+        SELECT * FROM tag
+        <where>
+            <if test="status != null">
+                status = #{status}
+            </if>
+        </where>
+        ORDER BY status ASC, scope ASC, hot_score DESC, id ASC
+    </select>
+
+    <select id="countPending" resultType="int">
+        SELECT COUNT(*) FROM tag WHERE status = 0
+    </select>
+
+    <update id="updateName">
+        UPDATE tag
+        SET name = #{name}, normalized_name = #{normalizedName}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE tag SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updateUseCount">
+        UPDATE tag SET use_count = #{useCount} WHERE id = #{id}
+    </update>
+
+    <update id="incrementUseCount">
+        UPDATE tag SET use_count = GREATEST(use_count + #{delta}, 0) WHERE id = #{id}
+    </update>
+
+    <update id="updateHotScore">
+        UPDATE tag SET hot_score = #{hotScore} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM tag WHERE id = #{id}
+    </delete>
+
+    <!-- 近 7 天新增关联数，走 idx_tag_time。 -->
+    <select id="selectRecentUsage" resultType="com.fugs.eat.vo.TagHotStatVO">
+        SELECT tag_id AS tagId, COUNT(*) AS cnt
+        FROM tag_rel
+        WHERE create_time &gt;= DATE_SUB(NOW(), INTERVAL 7 DAY)
+        GROUP BY tag_id
+    </select>
+
+</mapper>

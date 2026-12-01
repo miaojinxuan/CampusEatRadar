@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.ReviewReplyMapper">
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.ReviewReply"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO review_reply
+            (review_id, user_id, content, audit_status, risk_score, moderation_source, moderated_at)
+        VALUES (#{reviewId}, #{userId}, #{content}, #{auditStatus},
+                #{riskScore}, #{moderationSource}, #{moderatedAt})
+    </insert>
+
+    <select id="selectByReviewIds" resultType="com.fugs.eat.vo.ReviewReplyVO">
+        SELECT rp.id, rp.review_id, rp.content, rp.audit_status,
+               DATE_FORMAT(rp.create_time, '%Y-%m-%d %H:%i') AS create_time,
+               CASE WHEN u.role = 'ADMIN' THEN '平台管理员'
+                    WHEN u.role = 'STALL' THEN CONCAT(u.nickname, '（档口）')
+                    ELSE u.nickname END AS nickname
+        FROM review_reply rp
+        JOIN sys_user u ON u.id = rp.user_id
+        WHERE rp.review_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+          AND rp.audit_status = 1
+        ORDER BY rp.id ASC
+    </select>
+
+    <select id="selectPending" resultType="com.fugs.eat.vo.ReviewReplyVO">
+        SELECT rp.id, rp.review_id, rp.content, rp.audit_status, rp.risk_score, rp.moderation_source,
+               DATE_FORMAT(rp.create_time, '%Y-%m-%d %H:%i') AS create_time,
+               d.name AS dish_name,
+               (SELECT cm.reason FROM content_moderation cm
+                 WHERE cm.target_type = 4 AND cm.target_id = rp.id) AS moderation_reason,
+               CASE WHEN u.role = 'ADMIN' THEN '平台管理员'
+                    WHEN u.role = 'STALL' THEN CONCAT(u.nickname, '（档口）')
+                    ELSE u.nickname END AS nickname
+        FROM review_reply rp
+        JOIN review r ON r.id = rp.review_id
+        LEFT JOIN dish d ON d.id = r.dish_id
+        JOIN sys_user u ON u.id = rp.user_id
+        WHERE rp.audit_status = 0
+        ORDER BY COALESCE(rp.risk_score, 0) DESC, rp.create_time ASC
+        LIMIT 100
+    </select>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.ReviewReply">
+        SELECT * FROM review_reply WHERE id = #{id}
+    </select>
+
+    <update id="updateAuditStatus">
+        UPDATE review_reply
+        SET audit_status = #{status}
+        WHERE id = #{id} AND audit_status = 0
+    </update>
+
+</mapper>

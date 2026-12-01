@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.MealLogMapper">
+
+    <!--
+      M12 记餐。
+      营养列是写入时快照，查询不再回连 dish_nutrition；
+      uk(user_id, client_id) 由唯一键负责重复提交兜底。
+    -->
+    <insert id="insert" parameterType="com.fugs.eat.entity.MealLog"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO meal_log
+        (user_id, log_date, meal_type, dish_id, spot_id, name_snapshot, servings,
+         calories_kcal, protein_g, fat_g, carbs_g, client_id)
+        VALUES
+        (#{userId}, #{logDate}, #{mealType}, #{dishId}, #{spotId}, #{nameSnapshot}, #{servings},
+         #{caloriesKcal}, #{proteinG}, #{fatG}, #{carbsG}, #{clientId})
+    </insert>
+
+    <select id="selectByClientId" resultType="com.fugs.eat.entity.MealLog">
+        SELECT * FROM meal_log
+        WHERE user_id = #{userId}
+          AND client_id = #{clientId}
+        LIMIT 1
+    </select>
+
+    <!-- 删除强制带 user_id，越权删除会返回 0 行。 -->
+    <delete id="deleteByIdAndUser">
+        DELETE FROM meal_log
+        WHERE id = #{id}
+          AND user_id = #{userId}
+    </delete>
+
+    <select id="selectByUserAndDate" resultType="com.fugs.eat.vo.MealLogVO">
+        SELECT id, meal_type, dish_id, name_snapshot, servings,
+               calories_kcal, protein_g, fat_g, carbs_g,
+               DATE_FORMAT(create_time, '%H:%i') AS create_time
+        FROM meal_log
+        WHERE user_id = #{userId}
+          AND log_date = #{date}
+        ORDER BY meal_type ASC, id ASC
+    </select>
+
+    <!-- 区间按日聚合：只返回有记餐的日期，缺失日期由 Service 补 0。 -->
+    <select id="selectDayTotals" resultType="com.fugs.eat.vo.DayStatVO">
+        SELECT DATE_FORMAT(log_date, '%Y-%m-%d') AS date,
+               SUM(calories_kcal) AS calories,
+               SUM(protein_g) AS protein,
+               SUM(fat_g) AS fat,
+               SUM(carbs_g) AS carbs
+        FROM meal_log
+        WHERE user_id = #{userId}
+          AND log_date BETWEEN #{start} AND #{end}
+        GROUP BY log_date
+        ORDER BY log_date ASC
+    </select>
+
+    <!-- 常吃/最近：只保留仍有营养数据的菜品，避免快捷项点进去无法记餐。 -->
+    <select id="selectRecentDishes" resultType="com.fugs.eat.vo.QuickMealVO">
+        SELECT m.dish_id,
+               d.name,
+               d.image_url,
+               COUNT(*) AS times,
+               ROUND(AVG(m.servings), 1) AS default_servings,
+               DATE_FORMAT(MAX(m.log_date), '%m-%d') AS last_date
+        FROM meal_log m
+        JOIN dish d ON d.id = m.dish_id
+        WHERE m.user_id = #{userId}
+          AND m.dish_id IS NOT NULL
+          AND d.deleted = 0
+          AND EXISTS (SELECT 1 FROM dish_nutrition n WHERE n.dish_id = m.dish_id)
+        GROUP BY m.dish_id, d.name, d.image_url
+        ORDER BY MAX(m.create_time) DESC, COUNT(*) DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.FoodSpotVoteMapper">
+
+    <select id="selectByUserAndSpot" resultType="com.fugs.eat.entity.FoodSpotVote">
+        SELECT * FROM food_spot_vote
+        WHERE user_id = #{userId} AND spot_id = #{spotId}
+        LIMIT 1
+    </select>
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.FoodSpotVote"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO food_spot_vote (spot_id, user_id, vote_type)
+        VALUES (#{spotId}, #{userId}, #{voteType})
+    </insert>
+
+    <update id="updateType">
+        UPDATE food_spot_vote SET vote_type = #{voteType} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM food_spot_vote WHERE id = #{id}
+    </delete>
+
+    <insert id="copyToTarget">
+        INSERT IGNORE INTO food_spot_vote (spot_id, user_id, vote_type, create_time)
+        SELECT #{targetId}, user_id, vote_type, create_time
+        FROM food_spot_vote
+        WHERE spot_id = #{oldId}
+    </insert>
+
+    <delete id="deleteBySpotId">
+        DELETE FROM food_spot_vote WHERE spot_id = #{spotId}
+    </delete>
+
+</mapper>

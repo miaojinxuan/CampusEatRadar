@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.UserNutritionProfileMapper">
+
+    <!-- M12 营养档案：user_id 主键，一人一条；目标值由服务端算好后写入。 -->
+    <select id="selectByUserId" resultType="com.fugs.eat.entity.UserNutritionProfile">
+        SELECT * FROM user_nutrition_profile WHERE user_id = #{userId} LIMIT 1
+    </select>
+
+    <insert id="upsert" parameterType="com.fugs.eat.entity.UserNutritionProfile">
+        INSERT INTO user_nutrition_profile
+        (user_id, gender, birth_year, height_cm, weight_kg, activity_level, goal,
+         target_calories, target_protein, target_fat, target_carbs)
+        VALUES
+        (#{userId}, #{gender}, #{birthYear}, #{heightCm}, #{weightKg}, #{activityLevel}, #{goal},
+         #{targetCalories}, #{targetProtein}, #{targetFat}, #{targetCarbs})
+        ON DUPLICATE KEY UPDATE
+            gender = VALUES(gender),
+            birth_year = VALUES(birth_year),
+            height_cm = VALUES(height_cm),
+            weight_kg = VALUES(weight_kg),
+            activity_level = VALUES(activity_level),
+            goal = VALUES(goal),
+            target_calories = VALUES(target_calories),
+            target_protein = VALUES(target_protein),
+            target_fat = VALUES(target_fat),
+            target_carbs = VALUES(target_carbs)
+    </insert>
+
+</mapper>

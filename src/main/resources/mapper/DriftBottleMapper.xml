@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.DriftBottleMapper">
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.DriftBottle"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO drift_bottle
+        (user_id, type, content, dish_id, stall_id, canteen_id,
+         status, reply_cnt, report_cnt, audit_reason, risk_score, moderation_source, moderated_at, expire_time)
+        VALUES
+        (#{userId}, #{type}, #{content}, #{dishId}, #{stallId}, #{canteenId},
+         #{status}, 0, 0, #{auditReason}, #{riskScore}, #{moderationSource}, #{moderatedAt}, #{expireTime})
+    </insert>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.DriftBottle">
+        SELECT * FROM drift_bottle WHERE id = #{id}
+    </select>
+
+    <select id="selectByIdForUpdate" resultType="com.fugs.eat.entity.DriftBottle">
+        SELECT * FROM drift_bottle WHERE id = #{id} FOR UPDATE
+    </select>
+
+    <select id="selectDishSpot" resultType="com.fugs.eat.vo.BottleVO">
+        SELECT d.id AS dish_id, d.stall_id, s.canteen_id
+        FROM dish d
+        JOIN stall s ON s.id = d.stall_id
+        WHERE d.id = #{dishId} AND d.deleted = 0
+    </select>
+
+    <select id="selectDetail" resultType="com.fugs.eat.vo.BottleVO">
+        SELECT b.id, b.user_id, b.type, b.content, b.dish_id, b.stall_id, b.canteen_id,
+               b.status, b.reply_cnt, b.report_cnt, b.audit_reason, b.expire_time, b.create_time,
+               d.name AS dish_name, c.name AS canteen_name,
+               (SELECT COUNT(*) FROM drift_bottle_pick p WHERE p.bottle_id = b.id) AS pick_cnt
+        FROM drift_bottle b
+        LEFT JOIN dish d ON d.id = b.dish_id AND d.deleted = 0
+        LEFT JOIN canteen c ON c.id = b.canteen_id
+        WHERE b.id = #{id}
+    </select>
+
+    <!-- 分发候选：只取最近 50 条，再在 Java 里按权重打分取 3 条。 -->
+    <select id="selectCandidates" resultType="com.fugs.eat.vo.BottleVO">
+        SELECT b.id, b.user_id, b.type, b.content, b.dish_id, b.stall_id, b.canteen_id,
+               b.status, b.reply_cnt, b.report_cnt, b.expire_time, b.create_time,
+               d.name AS dish_name, c.name AS canteen_name,
+               (SELECT COUNT(*) FROM drift_bottle_pick p WHERE p.bottle_id = b.id) AS pick_cnt,
+               (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ',')
+                  FROM tag_rel r JOIN tag t ON t.id = r.tag_id
+                 WHERE r.target_type = 6 AND r.target_id = b.id AND t.status = 1) AS tag_names
+        FROM drift_bottle b
+        LEFT JOIN dish d ON d.id = b.dish_id AND d.deleted = 0
+        LEFT JOIN canteen c ON c.id = b.canteen_id
+        WHERE b.status = 1
+          AND b.expire_time &gt; #{now}
+          AND b.user_id &lt;&gt; #{userId}
+          AND b.report_cnt &lt; 3
+          AND NOT EXISTS (SELECT 1 FROM drift_bottle_pick p
+                           WHERE p.bottle_id = b.id AND p.user_id = #{userId})
+        ORDER BY b.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectTodayPicked" resultType="com.fugs.eat.vo.BottleVO">
+        SELECT b.id, b.user_id, b.type, b.content, b.dish_id, b.stall_id, b.canteen_id,
+               b.status, b.reply_cnt, b.report_cnt, b.expire_time, b.create_time,
+               d.name AS dish_name, c.name AS canteen_name,
+               p.acted AS pick_acted
+        FROM drift_bottle_pick p
+        JOIN drift_bottle b ON b.id = p.bottle_id
+        LEFT JOIN dish d ON d.id = b.dish_id AND d.deleted = 0
+        LEFT JOIN canteen c ON c.id = b.canteen_id
+        WHERE p.user_id = #{userId} AND p.pick_date = #{date}
+        ORDER BY p.id ASC
+    </select>
+
+    <select id="selectMine" resultType="com.fugs.eat.vo.BottleVO">
+        SELECT b.id, b.user_id, b.type, b.content, b.dish_id, b.stall_id, b.canteen_id,
+               b.status, b.reply_cnt, b.report_cnt, b.audit_reason, b.expire_time, b.create_time,
+               d.name AS dish_name, c.name AS canteen_name
+        FROM drift_bottle b
+        LEFT JOIN dish d ON d.id = b.dish_id AND d.deleted = 0
+        LEFT JOIN canteen c ON c.id = b.canteen_id
+        WHERE b.user_id = #{userId}
+        ORDER BY b.create_time DESC
+        LIMIT 50
+    </select>
+
+    <select id="selectRepliedByUser" resultType="com.fugs.eat.vo.BottleVO">
+        SELECT b.id, b.user_id, b.type, b.content, b.dish_id, b.stall_id, b.canteen_id,
+               b.status, b.reply_cnt, b.report_cnt, b.expire_time, b.create_time,
+               d.name AS dish_name, c.name AS canteen_name,
+               r.content AS my_reply_content, r.status AS my_reply_status
+        FROM drift_bottle_reply r
+        JOIN drift_bottle b ON b.id = r.bottle_id
+        LEFT JOIN dish d ON d.id = b.dish_id AND d.deleted = 0
+        LEFT JOIN canteen c ON c.id = b.canteen_id
+        WHERE r.user_id = #{userId}
+        ORDER BY r.create_time DESC
+        LIMIT 50
+    </select>
+
+    <update id="auditStatus">
+        UPDATE drift_bottle
+        SET status = #{target}, audit_reason = #{reason}
+        WHERE id = #{id} AND status = #{from}
+    </update>
+
+    <update id="appealToPending">
+        UPDATE drift_bottle
+        SET status = 0, audit_reason = '作者申诉，转人工复审',
+            moderation_source = 3, moderated_at = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND status = 4
+    </update>
+
+    <update id="updateRisk">
+        UPDATE drift_bottle
+        SET risk_score = #{riskScore}, moderation_source = #{source}, moderated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="closeByAuthor">
+        UPDATE drift_bottle
+        SET status = 2
+        WHERE id = #{id} AND user_id = #{userId} AND status = 1
+    </update>
+
+    <update id="incrementReplyCnt">
+        UPDATE drift_bottle
+        SET reply_cnt = reply_cnt + 1
+        WHERE id = #{id} AND reply_cnt &lt; 5
+    </update>
+
+    <update id="incrementReportCnt">
+        UPDATE drift_bottle
+        SET report_cnt = report_cnt + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="closeExpired">
+        UPDATE drift_bottle
+        SET status = 3
+        WHERE status = 1 AND expire_time &lt;= #{now}
+    </update>
+
+    <update id="clearExpiredContent">
+        UPDATE drift_bottle
+        SET content = ''
+        WHERE status = 3 AND expire_time &lt; #{before} AND content &lt;&gt; ''
+    </update>
+
+    <select id="selectAdminList" resultType="com.fugs.eat.vo.BottleVO">
+        SELECT b.id, b.user_id, b.type, b.content, b.dish_id, b.stall_id, b.canteen_id,
+               b.status, b.reply_cnt, b.report_cnt, b.audit_reason, b.expire_time, b.create_time,
+               b.risk_score, b.moderation_source,
+               (SELECT cm.reason FROM content_moderation cm
+                 WHERE cm.target_type = 1 AND cm.target_id = b.id) AS moderation_reason,
+               d.name AS dish_name, c.name AS canteen_name
+        FROM drift_bottle b
+        LEFT JOIN dish d ON d.id = b.dish_id AND d.deleted = 0
+        LEFT JOIN canteen c ON c.id = b.canteen_id
+        <where>
+            <if test="status != null">
+                AND b.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND b.content LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY b.create_time DESC
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM drift_bottle
+        <where>
+            <if test="status != null">
+                status = #{status}
+            </if>
+        </where>
+    </select>
+
+</mapper>

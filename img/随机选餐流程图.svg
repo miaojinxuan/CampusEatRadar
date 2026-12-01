@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1275" width="900" height="1275">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#333" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="900" height="1275" fill="#FFFFFF"/>
+<path d="M420.0 53.0 L420.0 77.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 131.0 L420.0 160.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 196.0 L420.0 228.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 264.0 L420.0 286.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M518.0 326.0 L677.5 326.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M780.0 353.0 L780.0 393.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 366.0 L420.0 418.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 454.0 L420.0 474.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 546.0 L420.0 556.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M518.0 596.0 L665.0 596.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M780.0 623.0 L780.0 654.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M780.0 726.0 L780.0 763.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M780.0 817.0 L780.0 863.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M700.0 690.0 L420.0 690.0 L420.0 844.0" fill="none" stroke="#333" stroke-width="1.4"/>
+<path d="M420.0 636.0 L420.0 844.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 916.0 L420.0 943.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 997.0 L420.0 1017.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 1071.0 L420.0 1095.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M420.0 1149.0 L420.0 1181.0" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#arrow)"/>
+<ellipse cx="420.0" cy="36.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="255.0" y="77.0" width="330.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="220.0" y="160.0" width="400.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="255.0" y="228.0" width="330.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<polygon points="420.0,286.0 518.0,326.0 420.0,366.0 322.0,326.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="677.5" y="299.0" width="205.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<ellipse cx="780.0" cy="410.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="250.0" y="418.0" width="340.0" height="36.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="220.0" y="474.0" width="400.0" height="72.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<polygon points="420.0,556.0 518.0,596.0 420.0,636.0 322.0,596.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="665.0" y="569.0" width="230.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<polygon points="780.0,654.0 860.0,690.0 780.0,726.0 700.0,690.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="665.0" y="763.0" width="230.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<ellipse cx="780.0" cy="880.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="200.0" y="844.0" width="440.0" height="72.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="220.0" y="943.0" width="400.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="230.0" y="1017.0" width="380.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<rect x="210.0" y="1095.0" width="420.0" height="54.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<ellipse cx="420.0" cy="1198.0" rx="48.0" ry="17.0" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="420.0" y="36.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">开始</text>
+<text x="420.0" y="95.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">学生进入摇一摇页</text>
+<text x="420.0" y="113.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">可点按钮，也可摇动手机</text>
+<text x="420.0" y="178.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">前端 1.5 秒冷却，每次触发生成唯一 reqId</text>
+<text x="420.0" y="246.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">后端限流：每人每分钟 30 次</text>
+<text x="420.0" y="326.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">reqId 已用过？</text>
+<text x="780.0" y="317.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">直接返回上次结果</text>
+<text x="780.0" y="335.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">幂等，不重复写入</text>
+<text x="780.0" y="410.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">结束</text>
+<text x="420.0" y="436.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">未指定餐次时按当前小时推断餐次</text>
+<text x="420.0" y="492.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">取候选菜品</text>
+<text x="420.0" y="510.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">已上架、未删除</text>
+<text x="420.0" y="528.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">排除 24 小时内已摇中、14 天内不想吃</text>
+<text x="420.0" y="596.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">候选为空？</text>
+<text x="780.0" y="587.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">逐级放宽条件</text>
+<text x="780.0" y="605.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">先去排除项，再去价格上限</text>
+<text x="780.0" y="690.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">仍为空？</text>
+<text x="780.0" y="781.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">提示换个食堂或预算</text>
+<text x="780.0" y="799.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">再试一次</text>
+<text x="780.0" y="880.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">结束</text>
+<text x="420.0" y="862.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">加权随机抽取</text>
+<text x="420.0" y="880.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">权重 = (0.3 + 口碑分/5) × (1 + 0.2×ln(1+评价数))</text>
+<text x="420.0" y="898.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">前缀和 + 二分查找，设权重下限</text>
+<text x="420.0" y="961.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">写入选餐记录，req_id 唯一索引兜底</text>
+<text x="420.0" y="979.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">重复提交返回同一结果</text>
+<text x="420.0" y="1035.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">菜品摇中次数加一</text>
+<text x="420.0" y="1053.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">返回菜品、推荐理由与今日食签</text>
+<text x="420.0" y="1113.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">24 小时内可确认「就吃这个」并记一餐</text>
+<text x="420.0" y="1131.0" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">也可点「再摇一次」重新抽取</text>
+<text x="420.0" y="1198.0" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">结束</text>
+<text x="534.0" y="310.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">是</text>
+<text x="434.0" y="380.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">否</text>
+<text x="534.0" y="580.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">是</text>
+<text x="434.0" y="650.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">否</text>
+<text x="794.0" y="740.0" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">是</text>
+<text x="684.0" y="674.0" text-anchor="end" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">否</text>
+</svg>

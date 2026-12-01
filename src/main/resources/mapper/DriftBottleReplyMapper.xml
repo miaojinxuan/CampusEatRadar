@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.DriftBottleReplyMapper">
+
+    <insert id="insert" parameterType="com.fugs.eat.entity.DriftBottleReply"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO drift_bottle_reply
+        (bottle_id, user_id, content, dish_id, status, risk_score, moderation_source, moderated_at)
+        VALUES (#{bottleId}, #{userId}, #{content}, #{dishId}, #{status},
+                #{riskScore}, #{moderationSource}, #{moderatedAt})
+    </insert>
+
+    <select id="selectById" resultType="com.fugs.eat.entity.DriftBottleReply">
+        SELECT * FROM drift_bottle_reply WHERE id = #{id}
+    </select>
+
+    <select id="selectByBottleAndUser" resultType="com.fugs.eat.entity.DriftBottleReply">
+        SELECT * FROM drift_bottle_reply
+        WHERE bottle_id = #{bottleId} AND user_id = #{userId}
+        LIMIT 1
+    </select>
+
+    <select id="selectByBottle" resultType="com.fugs.eat.vo.BottleReplyVO">
+        SELECT r.id, r.bottle_id, r.user_id, r.content, r.dish_id, r.status, r.create_time,
+               d.name AS dish_name
+        FROM drift_bottle_reply r
+        LEFT JOIN dish d ON d.id = r.dish_id AND d.deleted = 0
+        WHERE r.bottle_id = #{bottleId}
+        <if test="includePending == false">
+            AND r.status = 1
+        </if>
+        ORDER BY r.id ASC
+    </select>
+
+    <select id="selectPending" resultType="com.fugs.eat.vo.BottleReplyVO">
+        SELECT r.id, r.bottle_id, r.user_id, r.content, r.dish_id, r.status, r.create_time,
+               r.risk_score, r.moderation_source,
+               (SELECT cm.reason FROM content_moderation cm
+                 WHERE cm.target_type = 2 AND cm.target_id = r.id) AS moderation_reason,
+               d.name AS dish_name
+        FROM drift_bottle_reply r
+        LEFT JOIN dish d ON d.id = r.dish_id AND d.deleted = 0
+        WHERE r.status = 0
+        ORDER BY r.create_time ASC
+        LIMIT 200
+    </select>
+
+    <update id="updateStatus">
+        UPDATE drift_bottle_reply SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="incrementReportCnt">
+        UPDATE drift_bottle_reply
+        SET report_cnt = report_cnt + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateRisk">
+        UPDATE drift_bottle_reply
+        SET risk_score = #{riskScore}, moderation_source = #{source}, moderated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="appealToPending">
+        UPDATE drift_bottle_reply
+        SET status = 0, moderation_source = 3, moderated_at = NOW()
+        WHERE id = #{id} AND user_id = #{userId} AND status = 2
+    </update>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM drift_bottle_reply
+        <where>
+            <if test="status != null">
+                status = #{status}
+            </if>
+        </where>
+    </select>
+
+</mapper>

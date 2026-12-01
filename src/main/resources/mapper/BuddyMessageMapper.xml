@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.BuddyMessageMapper">
+
+    <!-- M13 搭子站内信：仅发起人与已通过成员可读写，按帖子聚合成会话。 -->
+    <insert id="insert" parameterType="com.fugs.eat.entity.BuddyMessage"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO buddy_message (post_id, from_user_id, to_user_id, content)
+        VALUES (#{postId}, #{fromUserId}, #{toUserId}, #{content})
+    </insert>
+
+    <select id="selectByPost" resultType="com.fugs.eat.vo.BuddyMessageVO">
+        SELECT m.id, m.post_id AS postId, m.from_user_id AS fromUserId,
+               uf.nickname AS fromName, m.to_user_id AS toUserId,
+               ut.nickname AS toName, m.content, m.create_time AS createTime
+        FROM buddy_message m
+                 JOIN sys_user uf ON uf.id = m.from_user_id
+                 JOIN sys_user ut ON ut.id = m.to_user_id
+        WHERE m.post_id = #{postId}
+        ORDER BY m.id ASC
+        LIMIT 200
+    </select>
+
+    <update id="markRead">
+        UPDATE buddy_message
+        SET read_time = NOW()
+        WHERE post_id = #{postId}
+          AND to_user_id = #{userId}
+          AND read_time IS NULL
+    </update>
+
+</mapper>

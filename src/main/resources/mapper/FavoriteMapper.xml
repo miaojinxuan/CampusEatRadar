@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.FavoriteMapper">
+
+    <insert id="insertIgnore" parameterType="com.fugs.eat.entity.Favorite"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT IGNORE INTO favorite (user_id, dish_id)
+        VALUES (#{userId}, #{dishId})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM favorite
+        WHERE user_id = #{userId}
+          AND dish_id = #{dishId}
+    </delete>
+
+    <select id="countByUser" resultType="int">
+        SELECT COUNT(*)
+        FROM favorite
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="countByUserAndDish" resultType="int">
+        SELECT COUNT(*)
+        FROM favorite
+        WHERE user_id = #{userId}
+          AND dish_id = #{dishId}
+    </select>
+
+    <select id="selectDishesByUser" resultType="com.fugs.eat.vo.DishCardVO">
+        SELECT d.id, d.name, d.price, d.meal_type, d.meat_type, d.spicy_level, d.tags,
+               d.image_url, d.avg_score, d.bayes_score, d.score_cnt, d.status,
+               s.name AS stall_name, s.floor_no, c.name AS canteen_name
+        FROM favorite f
+        JOIN dish d ON d.id = f.dish_id
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE f.user_id = #{userId}
+          AND d.deleted = 0
+        ORDER BY f.create_time DESC, f.id DESC
+    </select>
+
+</mapper>

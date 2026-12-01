@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 720 790" width="720" height="790">
+<title>评价审核流程图</title>
+<desc>从学生提交评价、格式校验、内容自动审核计算风险分，到通过、人工审核、驳回三条出口及申诉复判的流程图</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#333" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<ellipse cx="340" cy="34" rx="48" ry="17" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="340" y="34" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">开始</text>
+<path d="M340 51 L340 72" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<rect x="232" y="73" width="216" height="62" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="340" y="91" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">填写评价</text>
+<text x="340" y="109" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">总分与四项分项</text>
+<text x="340" y="127" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">文字、标签、图片</text>
+<path d="M340 135 L340 156" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<polygon points="340,156 416,188 340,220 264,188" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="340" y="188" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">格式与去重校验</text>
+<path d="M416 188 L565 188 L565 206" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<text x="424" y="180" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">否</text>
+<rect x="480" y="208" width="170" height="52" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="565" y="226" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">提示错误，</text>
+<text x="565" y="245" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">返回详情页</text>
+<path d="M340 220 L340 243" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<text x="350" y="231" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">是</text>
+<rect x="232" y="243" width="216" height="56" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="340" y="262" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">内容自动审核</text>
+<text x="340" y="281" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">文本归一化，计算风险分</text>
+<path d="M340 299 L340 322" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<polygon points="340,322 416,354 340,386 264,354" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="340" y="354" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">风险分判定</text>
+<path d="M340 386 L340 407" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<text x="350" y="397" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">通过</text>
+<rect x="240" y="407" width="200" height="56" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="340" y="435" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">置为已通过</text>
+<path d="M416 354 L565 354 L565 407" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<text x="424" y="346" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">人工</text>
+<rect x="480" y="407" width="170" height="56" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="565" y="428" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">进入后台待审队列</text>
+<text x="565" y="447" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">按风险分排序</text>
+<path d="M565 463 L565 490" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<rect x="480" y="490" width="170" height="56" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="565" y="511" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">加行锁审核</text>
+<text x="565" y="530" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">通过一次确认</text>
+<path d="M264 354 L140 354 L140 407" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<text x="248" y="346" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">驳回</text>
+<rect x="55" y="407" width="170" height="56" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="140" y="428" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">置为未通过</text>
+<text x="140" y="447" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">写明驳回理由</text>
+<path d="M140 463 L140 490" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<rect x="55" y="490" width="170" height="56" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="140" y="511" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">站内信通知作者</text>
+<text x="140" y="530" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">可发起申诉</text>
+<path d="M340 463 L340 532" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<rect x="240" y="532" width="200" height="56" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="340" y="551" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">计入评分</text>
+<text x="340" y="570" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">重算口碑分、标记画像</text>
+<path d="M565 546 L565 562 L444 562" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<text x="470" y="554" text-anchor="start" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">通过</text>
+<path d="M340 588 L340 610" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<rect x="232" y="610" width="216" height="56" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="340" y="638" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">通知作者审核结果</text>
+<path d="M340 666 L340 690" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<ellipse cx="340" cy="707" rx="48" ry="17" fill="#FFFFFF" stroke="#222" stroke-width="1.2"/>
+<text x="340" y="707" text-anchor="middle" dominant-baseline="central" font-size="13" font-family="SimSun,serif" fill="#111">结束</text>
+<path d="M140 546 L140 768 L672 768 L672 435 L654 435" stroke="#333" stroke-width="1.4" fill="none" marker-end="url(#arrow)"/>
+<text x="400" y="756" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="SimSun,serif" fill="#111">申诉后重新进入队列复判</text>
+</svg>

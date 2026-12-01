@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.UserNoticeMapper">
+
+    <!-- 站内信：id 同时作为单调递增 seq，前端用 afterSeq 做断线增量补拉。 -->
+    <insert id="insert" parameterType="com.fugs.eat.entity.UserNotice"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user_notice (user_id, type, title, content, ref_id)
+        VALUES (#{userId}, #{type}, #{title}, #{content}, #{refId})
+    </insert>
+
+    <!-- 未读数，走 idx_user_read。 -->
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*)
+        FROM sys_user_notice
+        WHERE user_id = #{userId}
+          AND is_read = 0
+    </select>
+
+    <!-- 单条已读：带 user_id 防越权，已读记录不重复更新。 -->
+    <update id="markRead">
+        UPDATE sys_user_notice
+        SET is_read = 1
+        WHERE id = #{id}
+          AND user_id = #{userId}
+          AND is_read = 0
+    </update>
+
+    <update id="markAllRead">
+        UPDATE sys_user_notice
+        SET is_read = 1
+        WHERE user_id = #{userId}
+          AND is_read = 0
+    </update>
+
+    <!-- 首屏最近 N 条，按 id 倒序。 -->
+    <select id="selectLatest" resultType="com.fugs.eat.vo.UserNoticeVO">
+        SELECT id, type, title, content, ref_id, is_read,
+               DATE_FORMAT(create_time, '%Y-%m-%d %H:%i') AS create_time
+        FROM sys_user_notice
+        WHERE user_id = #{userId}
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 增量补拉：id > afterSeq 按 id 升序，前端按 id 去重后插到列表顶部。 -->
+    <select id="selectAfter" resultType="com.fugs.eat.vo.UserNoticeVO">
+        SELECT id, type, title, content, ref_id, is_read,
+               DATE_FORMAT(create_time, '%Y-%m-%d %H:%i') AS create_time
+        FROM sys_user_notice
+        WHERE user_id = #{userId}
+          AND id &gt; #{afterSeq}
+        ORDER BY id ASC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

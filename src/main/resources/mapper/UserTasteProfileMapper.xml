@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.UserTasteProfileMapper">
+
+    <!--
+      M14 画像快照。
+      JSON 列以字符串写入；hidden 不在 upsert 中更新，保留用户隐私选择；
+      version 每次重算自增，便于排查数据新鲜度。
+    -->
+    <insert id="upsert" parameterType="com.fugs.eat.entity.UserTasteProfile">
+        INSERT INTO user_taste_profile
+        (user_id, data_count, confidence, persona_code, persona_name, persona_tag_id,
+         spicy_avg, price_avg, kcal_avg, health_score, meat_ratio, night_ratio, novelty,
+         radar, top_tags, canteen_top, meal_time, version, hidden, computed_at)
+        VALUES
+        (#{userId}, #{dataCount}, #{confidence}, #{personaCode}, #{personaName}, #{personaTagId},
+         #{spicyAvg}, #{priceAvg}, #{kcalAvg}, #{healthScore}, #{meatRatio}, #{nightRatio}, #{novelty},
+         #{radar}, #{topTags}, #{canteenTop}, #{mealTime}, 1, 0, #{computedAt})
+        ON DUPLICATE KEY UPDATE
+            data_count = VALUES(data_count),
+            confidence = VALUES(confidence),
+            persona_code = VALUES(persona_code),
+            persona_name = VALUES(persona_name),
+            persona_tag_id = VALUES(persona_tag_id),
+            spicy_avg = VALUES(spicy_avg),
+            price_avg = VALUES(price_avg),
+            kcal_avg = VALUES(kcal_avg),
+            health_score = VALUES(health_score),
+            meat_ratio = VALUES(meat_ratio),
+            night_ratio = VALUES(night_ratio),
+            novelty = VALUES(novelty),
+            radar = VALUES(radar),
+            top_tags = VALUES(top_tags),
+            canteen_top = VALUES(canteen_top),
+            meal_time = VALUES(meal_time),
+            version = version + 1,
+            computed_at = VALUES(computed_at)
+    </insert>
+
+    <select id="selectByUserId" resultType="com.fugs.eat.entity.UserTasteProfile">
+        SELECT * FROM user_taste_profile WHERE user_id = #{userId}
+    </select>
+
+    <update id="updateHidden">
+        UPDATE user_taste_profile
+        SET hidden = #{hidden}
+        WHERE user_id = #{userId}
+    </update>
+
+    <!--
+      五类行为事件：评价通过 5 / 收藏 4 / 记餐 3 / 摇中并吃过 3 / 饭搭子 2 / 仅摇中 1.5。
+      菜品标签取 tag_rel(1)，评价标签取 tag_rel(2)；时间窗口由 Service 计算后传入。
+    -->
+    <select id="selectEvents" resultType="com.fugs.eat.dto.TasteEventDTO">
+        SELECT 'review' AS event_type, r.id AS event_id, r.dish_id AS dish_id,
+               r.create_time AS event_time, 5 AS base_weight,
+               d.price AS price, d.spicy_level AS spicy_level, d.meat_type AS meat_type,
+               COALESCE(n.calories_kcal, d.kcal_max, d.kcal_min) AS kcal,
+               c.name AS canteen_name,
+               (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ',')
+                  FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+                 WHERE tr.target_type = 1 AND tr.target_id = d.id AND t.status = 1) AS dish_tags,
+               (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ',')
+                  FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+                 WHERE tr.target_type = 2 AND tr.target_id = r.id AND t.status = 1) AS review_tags
+        FROM review r
+        JOIN dish d ON d.id = r.dish_id AND d.deleted = 0
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        LEFT JOIN dish_nutrition n ON n.dish_id = d.id
+        WHERE r.user_id = #{userId}
+          AND r.audit_status = 1
+          AND r.deleted = 0
+          AND r.create_time &gt;= #{since}
+
+        UNION ALL
+
+        SELECT 'favorite', f.id, f.dish_id, f.create_time, 4,
+               d.price, d.spicy_level, d.meat_type,
+               COALESCE(n.calories_kcal, d.kcal_max, d.kcal_min),
+               c.name,
+               (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ',')
+                  FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+                 WHERE tr.target_type = 1 AND tr.target_id = d.id AND t.status = 1),
+               NULL
+        FROM favorite f
+        JOIN dish d ON d.id = f.dish_id AND d.deleted = 0
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        LEFT JOIN dish_nutrition n ON n.dish_id = d.id
+        WHERE f.user_id = #{userId}
+          AND f.create_time &gt;= #{since}
+
+        UNION ALL
+
+        SELECT 'meal', m.id, m.dish_id, m.create_time, 3,
+               d.price, d.spicy_level, d.meat_type,
+               COALESCE(m.calories_kcal, n.calories_kcal, d.kcal_max, d.kcal_min),
+               c.name,
+               (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ',')
+                  FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+                 WHERE tr.target_type = 1 AND tr.target_id = d.id AND t.status = 1),
+               NULL
+        FROM meal_log m
+        JOIN dish d ON d.id = m.dish_id AND d.deleted = 0
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        LEFT JOIN dish_nutrition n ON n.dish_id = d.id
+        WHERE m.user_id = #{userId}
+          AND m.dish_id IS NOT NULL
+          AND m.create_time &gt;= #{since}
+
+        UNION ALL
+
+        SELECT CASE WHEN p.eaten = 1 THEN 'pick_eaten' ELSE 'pick' END, p.id, p.dish_id,
+               p.create_time, CASE WHEN p.eaten = 1 THEN 3 ELSE 1.5 END,
+               d.price, d.spicy_level, d.meat_type,
+               COALESCE(n.calories_kcal, d.kcal_max, d.kcal_min),
+               c.name,
+               (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ',')
+                  FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+                 WHERE tr.target_type = 1 AND tr.target_id = d.id AND t.status = 1),
+               NULL
+        FROM pick_log p
+        JOIN dish d ON d.id = p.dish_id AND d.deleted = 0
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        LEFT JOIN dish_nutrition n ON n.dish_id = d.id
+        WHERE p.user_id = #{userId}
+          AND p.create_time &gt;= #{since}
+
+        UNION ALL
+
+        SELECT 'buddy', b.id, b.dish_id, b.create_time, 2,
+               d.price, d.spicy_level, d.meat_type,
+               COALESCE(n.calories_kcal, d.kcal_max, d.kcal_min),
+               c.name,
+               (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ',')
+                  FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+                 WHERE tr.target_type = 1 AND tr.target_id = d.id AND t.status = 1),
+               NULL
+        FROM buddy_post b
+        JOIN dish d ON d.id = b.dish_id AND d.deleted = 0
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        LEFT JOIN dish_nutrition n ON n.dish_id = d.id
+        WHERE b.user_id = #{userId}
+          AND b.dish_id IS NOT NULL
+          AND b.status IN (1, 2, 3)
+          AND b.create_time &gt;= #{since}
+
+        UNION ALL
+
+        SELECT 'buddy_apply', a.id, b.dish_id, a.create_time, 2,
+               d.price, d.spicy_level, d.meat_type,
+               COALESCE(n.calories_kcal, d.kcal_max, d.kcal_min),
+               c.name,
+               (SELECT GROUP_CONCAT(t.name ORDER BY t.id SEPARATOR ',')
+                  FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+                 WHERE tr.target_type = 1 AND tr.target_id = d.id AND t.status = 1),
+               NULL
+        FROM buddy_apply a
+        JOIN buddy_post b ON b.id = a.post_id AND b.dish_id IS NOT NULL
+        JOIN dish d ON d.id = b.dish_id AND d.deleted = 0
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        LEFT JOIN dish_nutrition n ON n.dish_id = d.id
+        WHERE a.user_id = #{userId}
+          AND a.status = 1
+          AND a.create_time &gt;= #{since}
+    </select>
+
+    <select id="selectActiveUserIds" resultType="long">
+        SELECT user_id FROM (
+            SELECT user_id FROM review
+             WHERE audit_status = 1 AND deleted = 0 AND create_time &gt;= #{since}
+            UNION
+            SELECT user_id FROM favorite WHERE create_time &gt;= #{since}
+            UNION
+            SELECT user_id FROM meal_log WHERE dish_id IS NOT NULL AND create_time &gt;= #{since}
+            UNION
+            SELECT user_id FROM pick_log WHERE create_time &gt;= #{since}
+            UNION
+            SELECT user_id FROM buddy_post WHERE create_time &gt;= #{since}
+            UNION
+            SELECT user_id FROM buddy_apply WHERE status = 1 AND create_time &gt;= #{since}
+        ) u
+        ORDER BY user_id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectPersonaDistribution" resultType="com.fugs.eat.vo.TastePersonaDistVO">
+        SELECT t.name AS name, COUNT(DISTINCT r.target_id) AS cnt
+        FROM tag_rel r
+        JOIN tag t ON t.id = r.tag_id
+        JOIN user_taste_profile p ON p.user_id = r.target_id AND p.hidden = 0
+        WHERE r.target_type = 5
+          AND t.scope = 5
+          AND t.status = 1
+          AND t.name IN
+          <foreach collection="names" item="name" open="(" separator="," close=")">
+              #{name}
+          </foreach>
+        GROUP BY t.id, t.name
+        ORDER BY cnt DESC, t.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countVisiblePersonaUsers" resultType="int">
+        SELECT COUNT(*)
+        FROM user_taste_profile
+        WHERE hidden = 0 AND persona_code IS NOT NULL
+    </select>
+
+</mapper>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.StatMapper">
+
+    <!-- 口径：在售菜品的有效评价加权均分，SUM(score_sum)/SUM(score_cnt)；
+         NULLIF 防除零，无均分的食堂排最后。 -->
+    <select id="selectCanteenAvg" resultType="com.fugs.eat.vo.CanteenStatVO">
+        SELECT c.id          AS canteen_id,
+               c.name        AS canteen_name,
+               ROUND(SUM(d.score_sum) / NULLIF(SUM(d.score_cnt), 0), 2) AS avg_score,
+               COUNT(DISTINCT d.id) AS dish_cnt,
+               COALESCE(SUM(d.score_cnt), 0) AS review_cnt
+        FROM canteen c
+        LEFT JOIN stall s ON s.canteen_id = c.id AND s.status = 1
+        LEFT JOIN dish d ON d.stall_id = s.id AND d.deleted = 0 AND d.status &lt;&gt; 0
+        WHERE c.status = 1
+        GROUP BY c.id, c.name
+        ORDER BY SUM(d.score_sum) / NULLIF(SUM(d.score_cnt), 0) IS NULL,
+                 SUM(d.score_sum) / NULLIF(SUM(d.score_cnt), 0) DESC,
+                 c.id
+    </select>
+
+    <!-- 口径：审核通过且未删除的评价，按自然日聚合；递归 CTE 生成 14 天骨架，缺失日期 LEFT JOIN 补 0。 -->
+    <select id="selectTrend" resultType="com.fugs.eat.vo.TrendVO">
+        WITH RECURSIVE stat_days AS (
+            SELECT DATE_SUB(CURDATE(), INTERVAL 13 DAY) AS d
+            UNION ALL
+            SELECT DATE_ADD(d, INTERVAL 1 DAY) FROM stat_days WHERE d &lt; CURDATE()
+        )
+        SELECT DATE_FORMAT(stat_days.d, '%Y-%m-%d') AS date,
+               COUNT(r.id) AS review_cnt,
+               ROUND(AVG(r.score_overall), 2) AS avg_score
+        FROM stat_days
+        LEFT JOIN review r
+               ON DATE(r.create_time) = stat_days.d
+              AND r.audit_status = 1
+              AND r.deleted = 0
+        GROUP BY stat_days.d
+        ORDER BY stat_days.d
+    </select>
+
+    <!-- 口径：近 7 天被摇中次数，feedback=2（不喜欢）不计入；走 idx_dish_date，user_cnt 为去重参与人数。 -->
+    <select id="selectPickTop" resultType="com.fugs.eat.vo.PickTopVO">
+        SELECT d.id AS dish_id,
+               d.name,
+               s.name AS stall_name,
+               c.name AS canteen_name,
+               COUNT(*) AS pick_cnt,
+               COUNT(DISTINCT p.user_id) AS user_cnt,
+               SUM(CASE WHEN p.eaten = 1 THEN 1 ELSE 0 END) AS eaten_cnt
+        FROM pick_log p
+        JOIN dish d ON d.id = p.dish_id AND d.deleted = 0
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE p.pick_date &gt;= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+          AND p.feedback &lt;&gt; 2
+        GROUP BY d.id, d.name, s.name, c.name
+        ORDER BY pick_cnt DESC, d.id
+        LIMIT #{limit}
+    </select>
+
+    <!-- 口径：审核通过且未删除的评价，按总评星级分组；递归生成 1-5 星骨架，缺失 LEFT JOIN 补 0。 -->
+    <select id="selectScoreDist" resultType="com.fugs.eat.vo.ScoreDistVO">
+        WITH RECURSIVE stat_scores AS (
+            SELECT 1 AS s
+            UNION ALL
+            SELECT s + 1 FROM stat_scores WHERE s &lt; 5
+        )
+        SELECT stat_scores.s AS score,
+               COUNT(r.id) AS cnt
+        FROM stat_scores
+        LEFT JOIN review r
+               ON r.score_overall = stat_scores.s
+              AND r.dish_id = #{dishId}
+              AND r.audit_status = 1
+              AND r.deleted = 0
+        GROUP BY stat_scores.s
+        ORDER BY stat_scores.s
+    </select>
+
+</mapper>
