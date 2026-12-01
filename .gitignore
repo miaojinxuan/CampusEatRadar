@@ -26,8 +26,7 @@ secret.properties
 .DS_Store
 Thumbs.db
 
-# 课程报告与设计素材：仓库只存放代码与设计文档
+# 课程报告与设计素材：仓库只存放代码，设计方案/报告不入库
 *.doc
 *.docx
-docs/backup/
-docs/ui-style-gallery/
+docs/
