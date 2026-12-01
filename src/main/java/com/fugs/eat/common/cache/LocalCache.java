@@ -77,6 +77,20 @@ public class LocalCache<K, V> {
         return store.size();
     }
 
+    /**
+     * 主动清理已过期条目（键值缓存与限流计数器）。
+     * 用于 key 基数不可控的场景（如随机 captchaId），避免过期键长期占用内存。
+     *
+     * @return 清理掉的条目数
+     */
+    public int purgeExpired() {
+        long now = System.currentTimeMillis();
+        int before = store.size() + counters.size();
+        store.entrySet().removeIf(entry -> entry.getValue().expireAt <= now);
+        counters.entrySet().removeIf(entry -> entry.getValue().expireAt <= now);
+        return before - store.size() - counters.size();
+    }
+
     private static final class Entry<V> {
         private final V value;
         private final long expireAt;

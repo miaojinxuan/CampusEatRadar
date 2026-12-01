@@ -9,6 +9,8 @@ public class LoginDTO {
     private String password;
     private String captcha;
     private String redirect;
+    /** 勾选后签发 7 天免登录 Cookie。 */
+    private boolean rememberMe;
 
     public String getUsername() {
         return username;
@@ -40,5 +42,13 @@ public class LoginDTO {
 
     public void setRedirect(String redirect) {
         this.redirect = redirect;
+    }
+
+    public boolean isRememberMe() {
+        return rememberMe;
+    }
+
+    public void setRememberMe(boolean rememberMe) {
+        this.rememberMe = rememberMe;
     }
 }

@@ -6,7 +6,6 @@ package com.fugs.eat.common.constant;
 public final class SessionKey {
 
     public static final String LOGIN_USER = "loginUser";
-    public static final String CAPTCHA_CODE = "captchaCode";
     public static final String CSRF_TOKEN = "csrfToken";
     public static final String REAUTH_AT = "reauthAt";
 

@@ -69,6 +69,15 @@
                 </div>
             </c:if>
 
+            <div class="form-group">
+                <label class="remember-row" for="rememberMe">
+                    <input id="rememberMe" name="rememberMe" type="checkbox" value="1"
+                           ${rememberMe ? 'checked' : ''}>
+                    <span>7 天内免登录</span>
+                </label>
+                <p class="form-help">在公共电脑上请勿勾选。</p>
+            </div>
+
             <div class="form-actions">
                 <button class="btn btn-primary" type="submit">登录</button>
             </div>

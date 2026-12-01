@@ -4361,6 +4361,23 @@ textarea:focus-visible {
     font-size: 13px;
 }
 
+.remember-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+}
+
+.remember-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--brand);
+    cursor: pointer;
+}
+
 @media (max-width: 560px) {
     .card-fav {
         top: 8px;

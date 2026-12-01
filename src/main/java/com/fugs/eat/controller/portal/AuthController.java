@@ -8,6 +8,9 @@ import com.fugs.eat.dto.LoginDTO;
 import com.fugs.eat.dto.RegisterDTO;
 import com.fugs.eat.dto.ReauthDTO;
 import com.fugs.eat.service.AuthService;
+import com.fugs.eat.service.CaptchaService;
+import com.fugs.eat.service.RememberMeService;
+import com.fugs.eat.util.CookieUtil;
 import com.fugs.eat.util.IpUtil;
 import com.fugs.eat.vo.LoginUserVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 /**
@@ -37,8 +41,17 @@ public class AuthController {
     @Autowired
     private AuthService authService;
 
+    @Autowired
+    private CaptchaService captchaService;
+
+    @Autowired
+    private RememberMeService rememberMeService;
+
     @Value("${auth.captcha.enabled:false}")
     private boolean captchaEnabled;
+
+    @Value("${cookie.secure:false}")
+    private boolean cookieSecure;
 
     @GetMapping("/login")
     public String loginPage(@RequestParam(required = false) String redirect,
@@ -54,13 +67,15 @@ public class AuthController {
 
     /** 验证码可选（auth.captcha.enabled）；成功后清理 Model 再跳转，防止参数被拼进 URL。 */
     @PostMapping("/login")
-    public String login(LoginDTO dto, HttpServletRequest request, HttpSession session, Model model) {
+    public String login(LoginDTO dto, HttpServletRequest request, HttpServletResponse response,
+                        HttpSession session, Model model) {
         model.addAttribute("captchaEnabled", captchaEnabled);
         model.addAttribute("username", dto.getUsername());
         model.addAttribute("redirect", dto.getRedirect());
+        model.addAttribute("rememberMe", dto.isRememberMe());
 
         try {
-            if (captchaEnabled && !checkCaptcha(dto.getCaptcha(), session)) {
+            if (captchaEnabled && !checkCaptcha(dto.getCaptcha(), request, response)) {
                 model.addAttribute("error", "验证码不正确");
                 return "auth/login";
             }
@@ -68,7 +83,10 @@ public class AuthController {
             LoginUserVO loginUser = authService.login(dto, IpUtil.getClientIp(request));
             request.changeSessionId();
             session.setAttribute(SessionKey.LOGIN_USER, loginUser);
-            session.removeAttribute(SessionKey.CAPTCHA_CODE);
+
+            if (dto.isRememberMe()) {
+                rememberMeService.issue(request, response, loginUser);
+            }
 
             // redirect 视图会把 Model 里的 username 等拼到 URL 上，成功跳转前清空
             model.asMap().clear();
@@ -107,7 +125,8 @@ public class AuthController {
     }
 
     @GetMapping("/logout")
-    public String logout(HttpSession session) {
+    public String logout(HttpServletRequest request, HttpServletResponse response, HttpSession session) {
+        rememberMeService.clear(request, response);
         if (session != null) {
             session.invalidate();
         }
@@ -130,11 +149,15 @@ public class AuthController {
         return Result.ok();
     }
 
-    private boolean checkCaptcha(String input, HttpSession session) {
-        Object expected = session.getAttribute(SessionKey.CAPTCHA_CODE);
-        session.removeAttribute(SessionKey.CAPTCHA_CODE);
-        return expected != null && input != null
-                && expected.toString().equalsIgnoreCase(input.trim());
+    /**
+     * 验证码答案存放在本机内存，captchaId 通过 HttpOnly Cookie 往返；
+     * 校验后无论对错都删除缓存并清除 Cookie，下一次渲染登录页会重新取图。
+     */
+    private boolean checkCaptcha(String input, HttpServletRequest request, HttpServletResponse response) {
+        String captchaId = CookieUtil.read(request, CaptchaService.COOKIE_NAME);
+        boolean valid = captchaService.verify(captchaId, input);
+        CookieUtil.clear(response, CaptchaService.COOKIE_NAME, request.getContextPath(), cookieSecure);
+        return valid;
     }
 
     private boolean isSafeRedirect(String redirect) {

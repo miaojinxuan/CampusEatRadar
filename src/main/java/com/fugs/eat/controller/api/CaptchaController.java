@@ -1,12 +1,16 @@
 package com.fugs.eat.controller.api;
 
-import com.fugs.eat.common.constant.SessionKey;
+import com.fugs.eat.service.CaptchaService;
+import com.fugs.eat.util.CookieUtil;
+import com.fugs.eat.vo.CaptchaVO;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import javax.imageio.ImageIO;
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -16,23 +20,31 @@ import java.io.IOException;
 import java.security.SecureRandom;
 
 /**
- * 图形验证码，GET /api/captcha，公开；答案存 Session，登录时一次性校验。
+ * 图形验证码，GET /api/captcha，公开。
+ * <p>
+ * 答案存本机内存，captchaId 通过 HttpOnly Cookie 往返；不写 Session、不写数据库。
  * 直接输出 PNG 并设置 no-store，避免缓存复用。
- * 课设不引第三方验证码库，先自己画。
  */
 @Controller
 public class CaptchaController {
 
-    private static final char[] CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ".toCharArray();
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final int WIDTH = 120;
     private static final int HEIGHT = 40;
 
-    @GetMapping("/api/captcha")
-    public void captcha(HttpSession session, HttpServletResponse response) throws IOException {
-        String code = randomCode(4);
-        session.setAttribute(SessionKey.CAPTCHA_CODE, code.toLowerCase());
+    @Autowired
+    private CaptchaService captchaService;
 
+    @Value("${cookie.secure:false}")
+    private boolean cookieSecure;
+
+    @GetMapping("/api/captcha")
+    public void captcha(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        CaptchaVO challenge = captchaService.generate();
+        CookieUtil.write(response, CaptchaService.COOKIE_NAME, challenge.getCaptchaId(),
+                challenge.getTtlSeconds(), request.getContextPath(), cookieSecure);
+
+        String code = challenge.getCode();
         BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -58,14 +70,6 @@ public class CaptchaController {
         response.setHeader("Pragma", "no-cache");
         response.setDateHeader("Expires", 0);
         ImageIO.write(image, "png", response.getOutputStream());
-    }
-
-    private String randomCode(int length) {
-        StringBuilder builder = new StringBuilder(length);
-        for (int i = 0; i < length; i++) {
-            builder.append(CHARS[RANDOM.nextInt(CHARS.length)]);
-        }
-        return builder.toString();
     }
 
     private Color randomColor(int min, int max) {
