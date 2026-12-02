@@ -1,6 +1,7 @@
 package com.fugs.eat.controller.portal;
 
 import com.fugs.eat.common.constant.SessionKey;
+import com.fugs.eat.common.enums.RoleEnum;
 import com.fugs.eat.common.exception.BusinessException;
 import com.fugs.eat.common.result.Result;
 import com.fugs.eat.common.result.ResultCode;
@@ -58,7 +59,7 @@ public class AuthController {
                             HttpSession session, Model model) {
         LoginUserVO current = (LoginUserVO) session.getAttribute(SessionKey.LOGIN_USER);
         if (current != null) {
-            return "redirect:/";
+            return "redirect:" + homeFor(current);
         }
         model.addAttribute("captchaEnabled", captchaEnabled);
         model.addAttribute("redirect", redirect == null ? "" : redirect);
@@ -93,7 +94,7 @@ public class AuthController {
             if (isSafeRedirect(dto.getRedirect())) {
                 return "redirect:" + dto.getRedirect();
             }
-            return "redirect:/";
+            return "redirect:" + homeFor(loginUser);
         } catch (BusinessException e) {
             model.addAttribute("error", e.getMessage());
             return "auth/login";
@@ -165,5 +166,19 @@ public class AuthController {
                 && redirect.startsWith("/")
                 && !redirect.startsWith("//")
                 && !redirect.startsWith("/api/");
+    }
+
+    /** 按角色进入对应首页：管理员后台、商家工作台、学生前台。 */
+    private String homeFor(LoginUserVO user) {
+        if (user == null) {
+            return "/";
+        }
+        if (RoleEnum.STALL.name().equals(user.getRole())) {
+            return "/merchant/dashboard";
+        }
+        if (RoleEnum.ADMIN.name().equals(user.getRole())) {
+            return "/admin/dashboard";
+        }
+        return "/";
     }
 }

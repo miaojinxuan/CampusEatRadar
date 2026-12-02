@@ -49,7 +49,7 @@ public class MerchantStallController {
                 ? null : canteenMapper.selectById(operator.getCanteenId());
         model.addAttribute("canteen", canteen);
         model.addAttribute("categories", stallService.categories());
-        return "portal/merchant/stall";
+        return "merchant/stall";
     }
 
     @PostMapping("/stall/save")

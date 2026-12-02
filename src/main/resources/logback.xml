@@ -27,8 +27,8 @@
         </encoder>
     </appender>
 
-    <!-- 开发期打印 SQL；生产把 level 改成 INFO -->
-    <logger name="com.fugs.eat.mapper" level="DEBUG"/>
+    <!-- 生产只记录异常与关键信息；需要排查 SQL 时临时改为 DEBUG -->
+    <logger name="com.fugs.eat.mapper" level="INFO"/>
 
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>

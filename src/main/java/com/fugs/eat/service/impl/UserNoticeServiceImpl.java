@@ -84,6 +84,19 @@ public class UserNoticeServiceImpl implements UserNoticeService {
         return rows;
     }
 
+    @Override
+    public List<UserNoticeVO> page(Long userId, boolean onlyUnread, int offset, int limit) {
+        List<UserNoticeVO> rows = noticeMapper.selectPage(userId, onlyUnread,
+                Math.max(offset, 0), clamp(limit));
+        decorate(rows);
+        return rows;
+    }
+
+    @Override
+    public int count(Long userId, boolean onlyUnread) {
+        return noticeMapper.countPage(userId, onlyUnread);
+    }
+
     private void decorate(List<UserNoticeVO> rows) {
         for (UserNoticeVO row : rows) {
             row.setTypeDesc(typeDesc(row.getType()));

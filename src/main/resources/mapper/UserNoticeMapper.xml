@@ -55,4 +55,27 @@
         LIMIT #{limit}
     </select>
 
+    <!-- 通知中心总数，onlyUnread=true 时只统计未读。 -->
+    <select id="countPage" resultType="int">
+        SELECT COUNT(*)
+        FROM sys_user_notice
+        WHERE user_id = #{userId}
+        <if test="onlyUnread">
+            AND is_read = 0
+        </if>
+    </select>
+
+    <!-- 通知中心分页。 -->
+    <select id="selectPage" resultType="com.fugs.eat.vo.UserNoticeVO">
+        SELECT id, type, title, content, ref_id, is_read,
+               DATE_FORMAT(create_time, '%Y-%m-%d %H:%i') AS create_time
+        FROM sys_user_notice
+        WHERE user_id = #{userId}
+        <if test="onlyUnread">
+            AND is_read = 0
+        </if>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
 </mapper>

@@ -30,4 +30,13 @@ public interface UserNoticeMapper {
     List<UserNoticeVO> selectAfter(@Param("userId") Long userId,
                                    @Param("afterSeq") long afterSeq,
                                    @Param("limit") int limit);
+
+    /** 通知中心：按全部/未读统计总数。 */
+    int countPage(@Param("userId") Long userId, @Param("onlyUnread") boolean onlyUnread);
+
+    /** 通知中心分页，按 id 倒序。 */
+    List<UserNoticeVO> selectPage(@Param("userId") Long userId,
+                                  @Param("onlyUnread") boolean onlyUnread,
+                                  @Param("offset") int offset,
+                                  @Param("limit") int limit);
 }

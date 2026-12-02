@@ -18,4 +18,10 @@ public interface UserNoticeService {
     List<UserNoticeVO> latest(Long userId, int limit);
 
     List<UserNoticeVO> pull(Long userId, long afterSeq, int limit);
+
+    /** 通知中心分页（offset/limit），onlyUnread 只取未读。 */
+    List<UserNoticeVO> page(Long userId, boolean onlyUnread, int offset, int limit);
+
+    /** 通知中心总数，与 page 使用相同的过滤条件。 */
+    int count(Long userId, boolean onlyUnread);
 }

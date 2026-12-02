@@ -10,6 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><c:out value="${post.title}"/> · 饭搭子</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
 
@@ -31,6 +32,16 @@
             </c:if>
         </nav>
         <div class="nav-actions">
+            <c:if test="${sessionScope.loginUser.role == 'STALL'}">
+                <a class="btn btn-ghost btn-sm" href="${ctx}/merchant/dashboard">商家工作台</a>
+            </c:if>
+            <c:if test="${sessionScope.loginUser.role == 'ADMIN'}">
+                <a class="btn btn-ghost btn-sm" href="${ctx}/admin/dashboard">管理后台</a>
+            </c:if>
+            <c:if test="${empty sessionScope.loginUser}">
+                <a class="btn btn-ghost btn-sm" href="${ctx}/login?redirect=/merchant/dashboard">商家入口</a>
+            </c:if>
+
             <c:choose>
                 <c:when test="${not empty sessionScope.loginUser}">
                     <a class="btn btn-ghost btn-sm" href="${ctx}/user/center">${fn:escapeXml(sessionScope.loginUser.nickname)}</a>

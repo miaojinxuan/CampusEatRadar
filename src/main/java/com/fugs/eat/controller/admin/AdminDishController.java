@@ -98,8 +98,10 @@ public class AdminDishController {
                                HttpSession session,
                                RedirectAttributes redirectAttributes,
                                HttpServletResponse response) throws Exception {
+        LoginUserVO operator = current(session);
+        boolean stall = isStall(operator);
         try {
-            dishService.updateStatus(id, status, current(session));
+            dishService.updateStatus(id, status, operator);
             redirectAttributes.addFlashAttribute("message", "菜品状态已更新");
         } catch (BusinessException e) {
             if (e.getCode() == ResultCode.FORBIDDEN.getCode()) {
@@ -108,7 +110,7 @@ public class AdminDishController {
             }
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
-        return "redirect:/admin/dishes";
+        return stall ? "redirect:/merchant/dishes" : "redirect:/admin/dishes";
     }
 
     private String render(DishQueryDTO query, Long editId, DishSaveDTO form,
@@ -164,6 +166,12 @@ public class AdminDishController {
         model.addAttribute("dishStatuses", DishStatusEnum.values());
         model.addAttribute("allTags", tagService.listEnabled(null));
         model.addAttribute("isStall", stall);
+        // 管理员与商家都展示状态分栏；商家计数自动限定本店
+        model.addAttribute("dishCountAll", countDishes(operator, null));
+        model.addAttribute("dishCountOn", countDishes(operator, 1));
+        model.addAttribute("dishCountSoldOut", countDishes(operator, 2));
+        model.addAttribute("dishCountOff", countDishes(operator, 0));
+        model.addAttribute("dishBase", stall ? "/merchant" : "/admin");
 
         if (form == null) {
             if (editId != null) {
@@ -180,7 +188,18 @@ public class AdminDishController {
             }
         }
         model.addAttribute("form", form);
-        return "admin/dish";
+        // 商家使用独立工作台视图，管理员继续使用后台视图
+        return stall ? "merchant/dish" : "admin/dish";
+    }
+
+    /** 商家菜品页状态分栏计数。 */
+    private int countDishes(LoginUserVO operator, Integer status) {
+        DishQueryDTO query = new DishQueryDTO();
+        query.setVisibleOnly(false);
+        query.setPageSize(1);
+        query.setStallId(operator.getStallId());
+        query.setStatus(status);
+        return (int) dishService.list(query).getTotal();
     }
 
     private DishSaveDTO toForm(DishDetailVO detail) {
