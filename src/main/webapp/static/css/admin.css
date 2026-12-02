@@ -274,6 +274,118 @@
     align-items: start;
 }
 
+/* 双栏等高：表单与列表内容长短不一时保持卡片底边对齐，超出部分在卡片内滚动 */
+@media (min-width: 901px) {
+    .admin-dish-grid {
+        align-items: stretch;
+    }
+
+    .admin-dish-grid > .admin-card {
+        max-height: calc(100vh - 148px);
+        overflow: auto;
+        scrollbar-width: thin;
+    }
+}
+
+/* ===== 全宽列表 + 右侧抽屉编辑 ===== */
+.admin-dish-grid[data-editor-drawer] {
+    display: block;
+}
+
+.admin-dish-grid[data-editor-drawer] > *:first-child {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: auto;
+    width: min(560px, 94vw);
+    height: 100vh;
+    max-height: none;
+    margin: 0;
+    padding: 20px;
+    overflow: auto;
+    background: var(--paper);
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: -18px 0 48px rgba(58, 38, 24, .18);
+    transform: translateX(102%);
+    visibility: hidden;
+    transition: transform .24s ease, visibility .24s ease;
+    z-index: 1200;
+}
+
+.admin-dish-grid[data-editor-drawer].is-open > *:first-child {
+    transform: none;
+    visibility: visible;
+}
+
+.admin-dish-grid[data-editor-drawer] > *:last-child {
+    max-height: none;
+    overflow: visible;
+}
+
+.editor-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(36, 27, 20, .34);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+    z-index: 1190;
+}
+
+.editor-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+body.editor-drawer-open {
+    overflow: hidden;
+}
+
+.editor-drawer-bar {
+    position: sticky;
+    top: -20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: -20px -20px 16px;
+    padding: 14px 20px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    z-index: 2;
+}
+
+.editor-drawer-bar span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .04em;
+}
+
+.editor-drawer-close {
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.editor-drawer-close:hover {
+    color: var(--ink);
+    border-color: #d9c8b8;
+}
+
+@media (max-width: 640px) {
+    .admin-dish-grid[data-editor-drawer] > *:first-child {
+        width: 94vw;
+        border-left: 0;
+    }
+}
+
 .card-title {
     margin: 0 0 16px;
     font-size: 18px;

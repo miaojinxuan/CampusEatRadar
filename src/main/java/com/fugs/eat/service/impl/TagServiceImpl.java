@@ -168,10 +168,49 @@ public class TagServiceImpl implements TagService {
     }
 
     /**
-     * 按名称取启用标签；不存在则新建并直接启用（用于评价预设标签与历史重建）。
-     * 名称非法、或同名标签处于待审/禁用时返回 null，交由调用方跳过。
+     * 菜品角色：清空该菜品原有标签（口味串已废弃），只保留一个 scope=6 的角色标签。
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void syncDishRole(Long dishId, Long roleTagId) {
+        if (dishId == null) {
+            return;
+        }
+        Tag role = null;
+        if (roleTagId != null) {
+            role = tagMapper.selectById(roleTagId);
+            if (role == null || role.getScope() == null
+                    || role.getScope() != BuddyConstants.TAG_SCOPE_DISH_ROLE
+                    || role.getStatus() == null || role.getStatus() != 1) {
+                throw new BusinessException("请选择正确的菜品角色");
+            }
+        }
+        Set<Long> affected = new LinkedHashSet<>();
+        for (TagVO old : tagRelMapper.selectTagsByTarget(BuddyConstants.TARGET_TYPE_DISH, dishId)) {
+            affected.add(old.getId());
+        }
+        tagRelMapper.deleteByTarget(BuddyConstants.TARGET_TYPE_DISH, dishId);
+        if (role != null) {
+            TagRel rel = new TagRel();
+            rel.setTagId(role.getId());
+            rel.setTargetType(BuddyConstants.TARGET_TYPE_DISH);
+            rel.setTargetId(dishId);
+            try {
+                tagRelMapper.insert(rel);
+            } catch (DuplicateKeyException ignored) {
+                // 唯一键兜底，重复提交视为成功
+            }
+            affected.add(role.getId());
+        }
+        for (Long tagId : affected) {
+            tagMapper.updateUseCount(tagId, tagRelMapper.countByTagId(tagId));
+        }
+    }
+
+    /**
+     * 按名称取启用标签；不存在则新建并直接启用（用于评价预设标签与历史重建）。
+     * 名称非法、或同名标签处于待审/禁用时返回 null，交由调用方跳过。
+     */    @Override
     public Long findOrCreateEnabled(String name, int scope) {
         String trimmed = trimToNull(name);
         if (trimmed == null || trimmed.length() > 10) {

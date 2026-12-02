@@ -24,6 +24,8 @@ public class DishCardVO implements Serializable {
     private Integer scoreCnt;
     private String imageUrl;
     private String tags;
+    /** 菜品角色：主食 / 主菜 / 配菜 / 饮品。 */
+    private String roleName;
     private String stallName;
     private String canteenName;
     private Integer floorNo;
@@ -142,6 +144,14 @@ public class DishCardVO implements Serializable {
 
     public void setTags(String tags) {
         this.tags = tags;
+    }
+
+    public String getRoleName() {
+        return roleName;
+    }
+
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
     }
 
     public String getStallName() {

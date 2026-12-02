@@ -22,6 +22,9 @@ public class PickCandidateVO implements Serializable {
     private String canteenName;
     private Long stallId;
     private String stallCategory;
+    private Long canteenId;
+    /** 菜品角色：主食 / 主菜 / 配菜 / 饮品；未设置时为空。 */
+    private String dishRole;
 
     public Long getId() {
         return id;
@@ -117,5 +120,21 @@ public class PickCandidateVO implements Serializable {
 
     public void setStallCategory(String stallCategory) {
         this.stallCategory = stallCategory;
+    }
+
+    public Long getCanteenId() {
+        return canteenId;
+    }
+
+    public void setCanteenId(Long canteenId) {
+        this.canteenId = canteenId;
+    }
+
+    public String getDishRole() {
+        return dishRole;
+    }
+
+    public void setDishRole(String dishRole) {
+        this.dishRole = dishRole;
     }
 }

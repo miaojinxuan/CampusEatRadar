@@ -6,14 +6,14 @@
     <insert id="insert" parameterType="com.fugs.eat.entity.PickLog"
             useGeneratedKeys="true" keyProperty="id">
         INSERT INTO pick_log
-            (user_id, dish_id, pick_date, meal_type, method, req_id)
+            (user_id, dish_id, pick_date, meal_type, method, req_id, combo_ids)
         VALUES
-            (#{userId}, #{dishId}, #{pickDate}, #{mealType}, #{method}, #{reqId})
+            (#{userId}, #{dishId}, #{pickDate}, #{mealType}, #{method}, #{reqId}, #{comboIds})
     </insert>
 
     <select id="selectById" resultType="com.fugs.eat.entity.PickLog">
         SELECT id, user_id, dish_id, pick_date, meal_type, method,
-               eaten, eaten_time, feedback, req_id, create_time
+               eaten, eaten_time, feedback, req_id, combo_ids, create_time
         FROM pick_log
         WHERE id = #{id}
         LIMIT 1
@@ -21,10 +21,13 @@
 
     <sql id="PickResultColumns">
         p.id AS pick_id, p.req_id, p.dish_id, p.meal_type,
-        p.eaten, p.feedback,
+        p.eaten, p.feedback, p.combo_ids,
         DATE_FORMAT(p.pick_date, '%Y-%m-%d') AS pick_date,
         DATE_FORMAT(p.create_time, '%H:%i') AS create_time,
         d.name, d.price, d.image_url, d.bayes_score, d.score_cnt,
+        (SELECT t.name FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+         WHERE tr.target_type = 1 AND tr.target_id = d.id AND t.scope = 6
+         ORDER BY t.id ASC LIMIT 1) AS role_name,
         s.name AS stall_name, s.floor_no, c.name AS canteen_name
     </sql>
 

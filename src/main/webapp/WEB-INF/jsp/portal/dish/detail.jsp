@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><c:out value="${dish.name}"/> · 福工商干饭雷达</title>
-    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261202">
+    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261209">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
@@ -118,20 +118,9 @@
                 <c:if test="${not empty dish.allergen}">
                     <span class="chip chip-warn">含 <c:out value="${dish.allergen}"/></span>
                 </c:if>
-                <c:choose>
-                    <c:when test="${not empty dishTags}">
-                        <c:forEach items="${dishTags}" var="tag">
-                            <a class="chip" href="${ctx}/dishes?tagId=${tag.id}">#<c:out value="${tag.name}"/></a>
-                        </c:forEach>
-                    </c:when>
-                    <c:otherwise>
-                        <c:forEach items="${fn:split(dish.tags, ',')}" var="tag">
-                            <c:if test="${not empty fn:trim(tag)}">
-                                <span class="chip"><c:out value="${fn:trim(tag)}"/></span>
-                            </c:if>
-                        </c:forEach>
-                    </c:otherwise>
-                </c:choose>
+                <c:forEach items="${dishTags}" var="tag">
+                    <span class="chip chip-role"><c:out value="${tag.name}"/></span>
+                </c:forEach>
             </div>
 
             <section class="nutrition-card">

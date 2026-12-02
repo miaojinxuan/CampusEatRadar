@@ -56,6 +56,9 @@ public interface DishMapper {
     List<PickCandidateVO> selectPickCandidates(@Param("q") PickDTO q,
                                                @Param("excludeIds") List<Long> excludeIds);
 
+    /** 按 id 回放一餐组合的搭配菜（只用于展示）。 */
+    List<PickCandidateVO> selectPickCandidatesByIds(@Param("ids") List<Long> ids);
+
     /** 摇中后累加被选次数，用于热度榜。 */
     int increasePickCnt(@Param("id") Long id);
 

@@ -3,6 +3,7 @@ package com.fugs.eat.service.impl;
 import com.fugs.eat.algorithm.PickDiversity;
 import com.fugs.eat.algorithm.PickType;
 import com.fugs.eat.algorithm.WeightedRandom;
+import com.fugs.eat.common.constant.BuddyConstants;
 import com.fugs.eat.common.enums.MealTypeEnum;
 import com.fugs.eat.common.exception.BusinessException;
 import com.fugs.eat.common.result.ResultCode;
@@ -23,10 +24,13 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,6 +38,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 摇一摇服务。
@@ -41,7 +46,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>候选过滤：排除 24 小时内已摇中、14 天内点过“不想吃”的菜品；
  * 结果为空时按“带排除 → 去排除 → 去价格上限”逐级降级，仍为空才提示换条件。</p>
  *
- * <p>选择算法：{@link WeightedRandom} 按口碑分与评价数加权，详见 {@link #weight}。</p>
+ * <p>结果形态：一餐组合。按餐次决定槽位（早餐主食+可选饮品；午晚餐主食+主菜+
+ * 可选配菜/饮品；夜宵配菜+可选主食/饮品），再在每个槽位内做加权抽样。
+ * 权重见 {@link #weight}，热度用对数压缩，避免高评价菜品垄断。</p>
  *
  * <p>一致性：reqId 幂等重放 + 唯一键兜底，前端重试拿到同一结果；
  * 限流为单机内存实现，多实例部署需换成 Redis 或网关限流。</p>
@@ -52,6 +59,11 @@ public class PickServiceImpl implements PickService {
     private static final int DEDUPE_HOURS = 24;
     private static final int DISLIKE_DAYS = 14;
     private static final int EATEN_WINDOW_HOURS = 24;
+
+    private static final String ROLE_STAPLE = BuddyConstants.DISH_ROLE_STAPLE;
+    private static final String ROLE_MAIN = BuddyConstants.DISH_ROLE_MAIN;
+    private static final String ROLE_SIDE = BuddyConstants.DISH_ROLE_SIDE;
+    private static final String ROLE_DRINK = BuddyConstants.DISH_ROLE_DRINK;
 
     /** 单机固定窗口限流；多实例部署时要换成 Redis 或网关限流。 */
     private final Map<Long, long[]> rateWindows = new ConcurrentHashMap<>();
@@ -91,6 +103,7 @@ public class PickServiceImpl implements PickService {
             PickResultVO existing = pickLogMapper.selectResultByReqId(user.getId(), reqId);
             if (existing != null) {
                 decorate(existing);
+                decorateCombo(existing);
                 return existing;
             }
         }
@@ -124,22 +137,20 @@ public class PickServiceImpl implements PickService {
 
         int hour = LocalTime.now().getHour();
         List<PickHistoryItem> history = pickHistoryStore.recent(user.getId());
-        List<PickCandidateVO> diversified = PickDiversity.hardFilter(candidates, history);
-        PickCandidateVO chosen = choose(diversified, history, hour);
-        if (chosen == null) {
-            chosen = WeightedRandom.pick(candidates, this::weight);
-        }
-        if (chosen == null) {
+        List<PickCandidateVO> combo = chooseCombo(candidates, history, hour, mealType, dto.getMaxPrice());
+        if (combo.isEmpty()) {
             throw new BusinessException("这次没摇出来，再点一次试试");
         }
+        PickCandidateVO anchor = combo.get(0);
 
         PickLog log = new PickLog();
         log.setUserId(user.getId());
-        log.setDishId(chosen.getId());
+        log.setDishId(anchor.getId());
         log.setPickDate(LocalDate.now());
         log.setMealType(mealType);
         log.setMethod(dto.getMethod());
         log.setReqId(reqId);
+        log.setComboIds(joinIds(combo, 1));
 
         try {
             pickLogMapper.insert(log);
@@ -149,36 +160,40 @@ public class PickServiceImpl implements PickService {
                 throw new BusinessException("请求重复，请重试");
             }
             decorate(existing);
+            decorateCombo(existing);
             return existing;
         }
 
-        dishMapper.increasePickCnt(chosen.getId());
-        PickType chosenType = PickDiversity.typeOf(chosen);
-        pickHistoryStore.record(user.getId(), new PickHistoryItem(
-                chosenType, chosen.getId(), chosen.getStallId(), mealType));
+        dishMapper.increasePickCnt(anchor.getId());
+        // 组合内每道菜都记入短期历史，避免下一摇立刻重复
+        for (PickCandidateVO item : combo) {
+            PickType type = PickDiversity.typeOf(item);
+            pickHistoryStore.record(user.getId(), new PickHistoryItem(
+                    type, item.getId(), item.getStallId(), mealType));
+        }
 
         PickResultVO vo = new PickResultVO();
         vo.setPickId(log.getId());
         vo.setReqId(reqId);
-        vo.setDishId(chosen.getId());
-        vo.setName(chosen.getName());
-        vo.setPrice(chosen.getPrice());
-        vo.setImageUrl(chosen.getImageUrl());
-        vo.setCanteenName(chosen.getCanteenName());
-        vo.setStallName(chosen.getStallName());
-        vo.setFloorNo(chosen.getFloorNo());
-        vo.setBayesScore(chosen.getBayesScore());
-        vo.setScoreCnt(chosen.getScoreCnt());
+        vo.setDishId(anchor.getId());
+        vo.setName(anchor.getName());
+        vo.setPrice(anchor.getPrice());
+        vo.setImageUrl(anchor.getImageUrl());
+        vo.setCanteenName(anchor.getCanteenName());
+        vo.setStallName(anchor.getStallName());
+        vo.setFloorNo(anchor.getFloorNo());
+        vo.setBayesScore(anchor.getBayesScore());
+        vo.setScoreCnt(anchor.getScoreCnt());
+        vo.setRoleName(roleOf(anchor));
         vo.setMealType(mealType);
         vo.setPickDate(log.getPickDate().toString());
         vo.setCreateTime(LocalTime.now().withSecond(0).withNano(0).toString());
         vo.setEaten(0);
         vo.setFeedback(0);
+        vo.setComboIds(log.getComboIds());
+        fillCombo(vo, combo);
+        vo.setReason(buildReason(vo, combo, mealType));
         decorate(vo);
-        if (!history.isEmpty() && history.get(0).getType() != chosenType) {
-            vo.setReason("刚摇过" + history.get(0).getType().getLabel()
-                    + "，这次换" + chosenType.getLabel() + " · " + vo.getReason());
-        }
         return vo;
     }
 
@@ -191,6 +206,7 @@ public class PickServiceImpl implements PickService {
         List<PickResultVO> items = pickLogMapper.selectToday(user.getId());
         for (PickResultVO item : items) {
             decorate(item);
+            decorateCombo(item);
         }
         vo.setItems(items);
         return vo;
@@ -252,43 +268,264 @@ public class PickServiceImpl implements PickService {
     }
 
     /**
-     * 先按类型轮盘选大类，再在大类内按菜品权重选具体菜。
-     * 类型权重取该类型内最高菜品权重，避免菜多的类型天然垄断。
+     * 一餐组合：按餐次给出槽位，槽位内加权抽样；同食堂优先、同档口降权、同菜不重复。
+     * 必选槽位没有候选时自动跳过，保证任何筛选条件下都不空手。
      */
-    private PickCandidateVO choose(List<PickCandidateVO> candidates,
-                                   List<PickHistoryItem> history, int hour) {
-        if (candidates == null || candidates.isEmpty()) {
-            return null;
-        }
-        Map<PickType, List<PickCandidateVO>> groups = new LinkedHashMap<>();
+    private List<PickCandidateVO> chooseCombo(List<PickCandidateVO> candidates,
+                                              List<PickHistoryItem> history, int hour,
+                                              int mealType, BigDecimal maxPrice) {
+        Map<String, List<PickCandidateVO>> groups = new LinkedHashMap<>();
         for (PickCandidateVO candidate : candidates) {
-            groups.computeIfAbsent(PickDiversity.typeOf(candidate), k -> new ArrayList<>()).add(candidate);
+            groups.computeIfAbsent(roleOf(candidate), k -> new ArrayList<>()).add(candidate);
         }
-        List<PickType> types = new ArrayList<>(groups.keySet());
-        PickType chosenType = WeightedRandom.pick(types, type -> {
-            double max = 0;
-            for (PickCandidateVO candidate : groups.get(type)) {
-                max = Math.max(max, weight(candidate));
+
+        List<PickCandidateVO> picked = new ArrayList<>();
+        Set<Long> usedIds = new HashSet<>();
+        for (Slot slot : slotsFor(mealType)) {
+            List<PickCandidateVO> pool = groups.get(slot.role);
+            if (pool == null || pool.isEmpty()) {
+                continue;
             }
-            return max * PickDiversity.typePenalty(type, history, hour);
-        });
-        if (chosenType == null) {
-            return null;
+            if (!slot.required && ThreadLocalRandom.current().nextDouble() >= slot.probability) {
+                continue;
+            }
+            PickCandidateVO chosen = pickOne(pool, usedIds, picked, history);
+            if (chosen != null) {
+                picked.add(chosen);
+                usedIds.add(chosen.getId());
+            }
         }
-        List<PickCandidateVO> pool = groups.get(chosenType);
-        return WeightedRandom.pick(pool,
-                candidate -> weight(candidate) * PickDiversity.dishPenalty(candidate, history));
+        if (picked.isEmpty()) {
+            PickCandidateVO fallback = WeightedRandom.pick(candidates, this::weight);
+            if (fallback != null) {
+                picked.add(fallback);
+            }
+        }
+        trimToBudget(picked, maxPrice);
+        return picked;
     }
 
     /**
-     * 权重 = (0.3 + 口碑分 / 5) × (1 + 0.2 × ln(1 + 评价数))。
-     * 0.3 基数保证零评价菜品仍有机会被摇中；对数项让评价多的菜品略占优但不会垄断。
-     * 口碑分为空时按 0 处理。
+     * 槽位内抽样：排除已选菜，同食堂 ×1.5，同档口 ×0.7，叠加历史衰减。
+     */
+    private PickCandidateVO pickOne(List<PickCandidateVO> pool, Set<Long> usedIds,
+                                    List<PickCandidateVO> picked, List<PickHistoryItem> history) {
+        List<PickCandidateVO> filtered = new ArrayList<>(pool.size());
+        for (PickCandidateVO candidate : pool) {
+            if (!usedIds.contains(candidate.getId())) {
+                filtered.add(candidate);
+            }
+        }
+        if (filtered.isEmpty()) {
+            return null;
+        }
+        Long anchorCanteen = picked.isEmpty() ? null : picked.get(0).getCanteenId();
+        Long anchorStall = picked.isEmpty() ? null : picked.get(0).getStallId();
+        return WeightedRandom.pick(filtered, candidate -> {
+            double value = weight(candidate) * PickDiversity.dishPenalty(candidate, history);
+            if (anchorCanteen != null && anchorCanteen.equals(candidate.getCanteenId())) {
+                value *= 1.5;
+            }
+            if (anchorStall != null && anchorStall.equals(candidate.getStallId())) {
+                value *= 0.7;
+            }
+            return value;
+        });
+    }
+
+    /** 餐次槽位：顺序即挑选顺序，也是超预算时的裁剪顺序（后面的先丢）。 */
+    private List<Slot> slotsFor(int mealType) {
+        if (mealType == MealTypeEnum.BREAKFAST.getCode()) {
+            return Arrays.asList(
+                    Slot.required(ROLE_STAPLE),
+                    Slot.optional(ROLE_SIDE, 0.25),
+                    Slot.optional(ROLE_DRINK, 0.45));
+        }
+        if (mealType == MealTypeEnum.NIGHT.getCode()) {
+            return Arrays.asList(
+                    Slot.required(ROLE_SIDE),
+                    Slot.optional(ROLE_STAPLE, 0.70),
+                    Slot.optional(ROLE_MAIN, 0.30),
+                    Slot.optional(ROLE_DRINK, 0.40));
+        }
+        return Arrays.asList(
+                Slot.required(ROLE_STAPLE),
+                Slot.required(ROLE_MAIN),
+                Slot.optional(ROLE_SIDE, 0.55),
+                Slot.optional(ROLE_DRINK, 0.30));
+    }
+
+    /**
+     * 权重 = 口碑质量 × 热度 × 新鲜度 × 价格系数。
+     * 热度用对数压缩并封顶 1.6，避免评价数多的菜品垄断；新菜（评价&lt;3）轻微加成。
      */
     private double weight(PickCandidateVO candidate) {
         double score = candidate.getBayesScore() == null ? 0 : candidate.getBayesScore().doubleValue();
         int cnt = candidate.getScoreCnt() == null ? 0 : candidate.getScoreCnt();
-        return (0.3 + score / 5.0) * (1 + 0.2 * Math.log(1 + cnt));
+        int picks = candidate.getPickCnt() == null ? 0 : candidate.getPickCnt();
+
+        double quality = 0.5 + score / 5.0;
+        double popularity = 1.0 + 0.15 * Math.log(1 + cnt) + 0.10 * Math.log(1 + picks);
+        popularity = Math.min(popularity, 1.6);
+        double freshness = cnt < 3 ? 1.15 : 1.0;
+
+        double priceFactor = 1.0;
+        if (candidate.getPrice() != null) {
+            double price = candidate.getPrice().doubleValue();
+            if (price <= 10) {
+                priceFactor = 1.05;
+            } else if (price >= 20) {
+                priceFactor = 0.85;
+            }
+        }
+        return quality * popularity * freshness * priceFactor;
+    }
+
+    /** 超预算时从组合尾部裁剪（先丢饮品/配菜，再丢主菜），至少保留一道。 */
+    private void trimToBudget(List<PickCandidateVO> picked, BigDecimal maxPrice) {
+        if (maxPrice == null) {
+            return;
+        }
+        while (picked.size() > 1 && sumPrice(picked).compareTo(maxPrice) > 0) {
+            picked.remove(picked.size() - 1);
+        }
+    }
+
+    private BigDecimal sumPrice(List<PickCandidateVO> items) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (PickCandidateVO item : items) {
+            if (item.getPrice() != null) {
+                total = total.add(item.getPrice());
+            }
+        }
+        return total;
+    }
+
+    /** 角色兜底：历史数据没回填到角色时，按档口分类猜一个，保证仍能参与搭配。 */
+    private String roleOf(PickCandidateVO candidate) {
+        String role = candidate.getDishRole();
+        if (role != null && !role.trim().isEmpty()) {
+            return role.trim();
+        }
+        String category = candidate.getStallCategory();
+        if (category != null && (category.contains("饮品") || category.contains("奶茶"))) {
+            return ROLE_DRINK;
+        }
+        return ROLE_MAIN;
+    }
+
+    private void fillCombo(PickResultVO vo, List<PickCandidateVO> combo) {
+        List<PickResultVO> items = new ArrayList<>(combo.size());
+        for (PickCandidateVO candidate : combo) {
+            items.add(toItem(candidate));
+        }
+        vo.setCombo(items);
+        vo.setTotalPrice(sumPrice(combo));
+        vo.setComboText(comboText(items));
+    }
+
+    /** 今日食签回放组合：只有 id 列表时按 id 查菜名，anchor 放第一位。 */
+    private void decorateCombo(PickResultVO vo) {
+        List<PickResultVO> items = new ArrayList<>();
+        PickResultVO anchor = new PickResultVO();
+        anchor.setDishId(vo.getDishId());
+        anchor.setName(vo.getName());
+        anchor.setPrice(vo.getPrice());
+        anchor.setRoleName(vo.getRoleName());
+        anchor.setImageUrl(vo.getImageUrl());
+        anchor.setCanteenName(vo.getCanteenName());
+        anchor.setStallName(vo.getStallName());
+        anchor.setFloorNo(vo.getFloorNo());
+        items.add(anchor);
+
+        BigDecimal total = vo.getPrice() == null ? BigDecimal.ZERO : vo.getPrice();
+        List<Long> extraIds = parseIds(vo.getComboIds());
+        if (!extraIds.isEmpty()) {
+            for (PickCandidateVO candidate : dishMapper.selectPickCandidatesByIds(extraIds)) {
+                items.add(toItem(candidate));
+                if (candidate.getPrice() != null) {
+                    total = total.add(candidate.getPrice());
+                }
+            }
+        }
+        vo.setCombo(items);
+        vo.setTotalPrice(total);
+        if (vo.getComboText() == null) {
+            vo.setComboText(comboText(items));
+        }
+    }
+
+    private PickResultVO toItem(PickCandidateVO candidate) {
+        PickResultVO item = new PickResultVO();
+        item.setDishId(candidate.getId());
+        item.setName(candidate.getName());
+        item.setPrice(candidate.getPrice());
+        item.setImageUrl(candidate.getImageUrl());
+        item.setCanteenName(candidate.getCanteenName());
+        item.setStallName(candidate.getStallName());
+        item.setFloorNo(candidate.getFloorNo());
+        item.setRoleName(roleOf(candidate));
+        return item;
+    }
+
+    private String comboText(List<PickResultVO> items) {
+        StringBuilder sb = new StringBuilder();
+        for (PickResultVO item : items) {
+            if (item.getName() == null) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(" + ");
+            }
+            sb.append(item.getName());
+        }
+        return sb.toString();
+    }
+
+    private String buildReason(PickResultVO vo, List<PickCandidateVO> combo, int mealType) {
+        MealTypeEnum type = MealTypeEnum.fromCode(mealType);
+        StringBuilder sb = new StringBuilder();
+        sb.append(type == null ? "这一餐" : type.getDesc()).append("搭配：").append(vo.getComboText());
+        PickCandidateVO anchor = combo.get(0);
+        if (anchor.getCanteenName() != null) {
+            sb.append(" · ").append(anchor.getCanteenName());
+        }
+        sb.append(" · ¥").append(sumPrice(combo).setScale(2, RoundingMode.HALF_UP).toPlainString());
+        return sb.toString();
+    }
+
+    /** 组合 id 串：跳过 anchor，只存搭配菜。 */
+    private String joinIds(List<PickCandidateVO> combo, int fromIndex) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = fromIndex; i < combo.size(); i++) {
+            if (combo.get(i).getId() == null) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(',');
+            }
+            sb.append(combo.get(i).getId());
+        }
+        return sb.length() == 0 ? null : sb.toString();
+    }
+
+    private List<Long> parseIds(String value) {
+        List<Long> ids = new ArrayList<>();
+        if (value == null || value.trim().isEmpty()) {
+            return ids;
+        }
+        for (String part : value.split(",")) {
+            String trimmed = part.trim();
+            if (trimmed.isEmpty()) {
+                continue;
+            }
+            try {
+                ids.add(Long.parseLong(trimmed));
+            } catch (NumberFormatException ignored) {
+                // 脏数据直接跳过，不影响展示
+            }
+        }
+        return ids;
     }
 
     /** 补中文餐次与推荐理由；已有 reason（如历史记录回放）时不再覆盖。 */
@@ -311,7 +548,6 @@ public class PickServiceImpl implements PickService {
                     reason.append(" ").append(vo.getFloorNo()).append("F");
                 }
             }
-            reason.append(" · 今天还没吃过");
             vo.setReason(reason.toString());
         }
     }
@@ -342,5 +578,27 @@ public class PickServiceImpl implements PickService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    /** 餐盘槽位：required 表示必选，否则按 probability 概率加入。 */
+    private static final class Slot {
+
+        private final String role;
+        private final boolean required;
+        private final double probability;
+
+        private Slot(String role, boolean required, double probability) {
+            this.role = role;
+            this.required = required;
+            this.probability = probability;
+        }
+
+        static Slot required(String role) {
+            return new Slot(role, true, 1.0);
+        }
+
+        static Slot optional(String role, double probability) {
+            return new Slot(role, false, probability);
+        }
     }
 }

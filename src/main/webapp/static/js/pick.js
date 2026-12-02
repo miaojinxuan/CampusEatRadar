@@ -138,44 +138,43 @@
         resultBox.hidden = false;
         resultBox.innerHTML = '';
 
-        var card = el('article', 'pick-card result-card');
-        card.appendChild(el('span', 'pick-label', '今天就吃这个'));
+        var combo = (item.combo && item.combo.length) ? item.combo : [{
+            dishId: item.dishId,
+            name: item.name,
+            price: item.price,
+            canteenName: item.canteenName,
+            stallName: item.stallName,
+            floorNo: item.floorNo,
+            roleName: item.roleName
+        }];
 
-        var main = el('div', 'result-main');
-        var cover = el('span', 'result-cover');
-        if (item.imageUrl) {
-            var img = document.createElement('img');
-            img.src = ctx + item.imageUrl;
-            img.alt = item.name || '菜品';
-            cover.appendChild(img);
-        } else {
-            cover.appendChild(el('span', 'result-cover-char', (item.name || '?').substring(0, 1)));
-        }
-        main.appendChild(cover);
+        var card = el('article', 'pick-card result-card combo-card');
+        card.appendChild(el('span', 'pick-label', combo.length > 1 ? '这一餐这样搭' : '今天就吃这个'));
 
-        var info = el('div', 'result-info');
-        info.appendChild(el('h2', 'result-name', item.name || ''));
-        info.appendChild(el('p', 'muted result-loc',
-            (item.canteenName || '') + ' · ' + (item.floorNo == null ? '' : item.floorNo + 'F')
-            + ' · ' + (item.stallName || '')));
-        info.appendChild(el('p', 'result-reason', item.reason || ''));
-        info.appendChild(el('p', 'result-price', '¥' + (item.price == null ? '--' : item.price)));
-        main.appendChild(info);
-        card.appendChild(main);
+        var list = el('div', 'combo-list');
+        var total = 0;
+        combo.forEach(function (dish) {
+            list.appendChild(renderComboRow(dish));
+            total += dish.price == null ? 0 : Number(dish.price);
+        });
+        card.appendChild(list);
+
+        var totalPrice = item.totalPrice == null ? total : Number(item.totalPrice);
+        card.appendChild(el('p', 'combo-total', '合计 ¥' + totalPrice.toFixed(2)));
+        card.appendChild(el('p', 'result-reason', item.reason || ''));
 
         var actions = el('div', 'result-actions');
-        var eatenBtn = el('button', 'btn btn-primary btn-sm', '就吃这个');
+        var eatenBtn = el('button', 'btn btn-primary btn-sm', '就吃这一餐');
         eatenBtn.type = 'button';
         eatenBtn.addEventListener('click', function () {
             markEaten(item.pickId, eatenBtn);
         });
-        // M12：不跳详情也能把这一餐记进今日摄入
         var logBtn = el('button', 'btn btn-ghost btn-sm', '记一餐');
         logBtn.type = 'button';
         logBtn.addEventListener('click', function () {
-            logMeal(item, logBtn);
+            logMeal(combo, item.mealType, logBtn);
         });
-        var againBtn = el('button', 'btn btn-ghost btn-sm', '再摇一次');
+        var againBtn = el('button', 'btn btn-ghost btn-sm', '换一餐');
         againBtn.type = 'button';
         againBtn.addEventListener('click', function () {
             lastPickAt = 0;
@@ -187,6 +186,31 @@
         card.appendChild(actions);
 
         resultBox.appendChild(card);
+    }
+
+    function renderComboRow(dish) {
+        var row = el('div', 'combo-row');
+        if (dish.roleName) {
+            row.appendChild(el('span', 'combo-role', dish.roleName));
+        }
+        var body = el('div', 'combo-body');
+        body.appendChild(el('span', 'combo-name', dish.name || ''));
+        var meta = [];
+        if (dish.canteenName) {
+            meta.push(dish.canteenName);
+        }
+        if (dish.floorNo != null) {
+            meta.push(dish.floorNo + 'F');
+        }
+        if (dish.stallName) {
+            meta.push(dish.stallName);
+        }
+        if (meta.length) {
+            body.appendChild(el('span', 'combo-meta', meta.join(' · ')));
+        }
+        row.appendChild(body);
+        row.appendChild(el('span', 'combo-price', '¥' + (dish.price == null ? '--' : dish.price)));
+        return row;
     }
 
     function markEaten(pickId, button) {
@@ -232,37 +256,58 @@
         return 'm' + Date.now() + Math.random().toString(16).slice(2, 10);
     }
 
-    // 记一餐：菜品没营养数据时后端会拒绝，这里直接展示提示
-    function logMeal(item, button) {
-        if (!item.dishId) {
-            showError('这道菜暂时不能记餐');
+    // 记一餐：组合内逐道调用记餐接口；没有营养数据的菜会被后端拒绝，跳过并继续。
+    function logMeal(combo, mealTypeHint, button) {
+        var dishes = (combo || []).filter(function (dish) {
+            return dish && dish.dishId;
+        });
+        if (!dishes.length) {
+            showError('这一餐暂时不能记餐');
             return;
         }
         button.disabled = true;
-        var mealType = item.mealType >= 1 && item.mealType <= 4 ? item.mealType : currentMealType();
-        fetch(ctx + '/api/nutrition/log', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            credentials: 'same-origin',
-            body: JSON.stringify({
-                dishId: item.dishId,
-                mealType: mealType,
-                servings: 1,
-                clientId: newClientId()
-            })
-        }).then(function (res) {
-            return res.json();
-        }).then(function (json) {
-            if (json.code === 0) {
-                button.textContent = '已记一餐';
-            } else {
-                showError(json.msg || '记餐失败');
-                button.disabled = false;
+        var mealType = mealTypeHint >= 1 && mealTypeHint <= 4 ? mealTypeHint : currentMealType();
+        var index = 0;
+        var okCount = 0;
+        var failCount = 0;
+
+        function next() {
+            if (index >= dishes.length) {
+                if (okCount > 0) {
+                    button.textContent = '已记 ' + okCount + ' 道';
+                } else {
+                    showError('这些菜还没录营养数据，暂时记不了');
+                    button.disabled = false;
+                }
+                return;
             }
-        }).catch(function () {
-            showError('网络开小差了');
-            button.disabled = false;
-        });
+            var dish = dishes[index++];
+            fetch(ctx + '/api/nutrition/log', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    dishId: dish.dishId,
+                    mealType: mealType,
+                    servings: 1,
+                    clientId: newClientId()
+                })
+            }).then(function (res) {
+                return res.json();
+            }).then(function (json) {
+                if (json.code === 0) {
+                    okCount++;
+                } else {
+                    failCount++;
+                }
+                next();
+            }).catch(function () {
+                failCount++;
+                next();
+            });
+        }
+
+        next();
     }
 
     function refreshToday() {
@@ -302,7 +347,7 @@
                 found = true;
                 var link = el('a', 'slot-dish');
                 link.href = ctx + '/dish/' + item.dishId;
-                link.appendChild(el('span', 'slot-name', item.name || ''));
+                link.appendChild(el('span', 'slot-name', item.comboText || item.name || ''));
                 var meta = item.createTime || '';
                 if (item.eaten === 1) {
                     meta += ' · 已吃';

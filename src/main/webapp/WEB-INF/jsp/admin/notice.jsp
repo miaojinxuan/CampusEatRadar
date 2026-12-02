@@ -11,7 +11,7 @@
     <title>公告管理 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
-    <link rel="stylesheet" href="${ctx}/static/css/admin.css">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261208">
 </head>
 <body class="admin-body">
 
@@ -27,6 +27,7 @@
                 <p class="muted">公告、新档口与今日特价统一在这里维护。</p>
             </div>
             <div>
+                <a class="btn btn-primary btn-sm" href="${ctx}/admin/notices?new=1">新增公告</a>
                 <span class="muted"><c:out value="${sessionScope.loginUser.nickname}"/></span>
                 <a class="btn btn-ghost btn-sm" href="${ctx}/logout">退出</a>
             </div>
@@ -51,7 +52,8 @@
             </a>
         </nav>
 
-        <div class="admin-dish-grid">
+        <div class="admin-dish-grid" data-editor-drawer
+             data-auto-open="${not empty form.id or not empty error}">
             <section class="admin-card">
                 <h2 class="card-title">${empty form.id ? '新增公告' : '编辑公告'}</h2>
                 <form method="post" action="${ctx}/admin/notice/save">
@@ -167,5 +169,6 @@
     </main>
 </div>
 
+<script src="${ctx}/static/js/admin-drawer.js?v=20261208" defer></script>
 </body>
 </html>

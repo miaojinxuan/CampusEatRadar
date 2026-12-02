@@ -31,7 +31,7 @@
             AND scope = #{scope}
         </if>
         <if test="scope == null">
-            AND scope &lt;&gt; 5
+            AND scope &lt;&gt; 5 AND scope &lt;&gt; 6
         </if>
         ORDER BY scope ASC, hot_score DESC, id ASC
     </select>
@@ -39,7 +39,7 @@
     <select id="selectHot" resultType="com.fugs.eat.entity.Tag">
         SELECT * FROM tag
         WHERE status = 1
-          AND scope &lt;&gt; 5
+          AND scope &lt;&gt; 5 AND scope &lt;&gt; 6
         ORDER BY hot_score DESC, use_count DESC, id ASC
         LIMIT #{limit}
     </select>
@@ -51,8 +51,9 @@
     <select id="selectAdminList" resultType="com.fugs.eat.entity.Tag">
         SELECT * FROM tag
         <where>
+            scope &lt;&gt; 6
             <if test="status != null">
-                status = #{status}
+                AND status = #{status}
             </if>
         </where>
         ORDER BY status ASC, scope ASC, hot_score DESC, id ASC

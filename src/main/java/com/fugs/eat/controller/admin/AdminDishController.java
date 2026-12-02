@@ -164,7 +164,7 @@ public class AdminDishController {
         model.addAttribute("meatTypes", MeatTypeEnum.values());
         model.addAttribute("spicyLevels", SpicyLevelEnum.values());
         model.addAttribute("dishStatuses", DishStatusEnum.values());
-        model.addAttribute("allTags", tagService.listEnabled(null));
+        model.addAttribute("roleTags", tagService.listEnabled(BuddyConstants.TAG_SCOPE_DISH_ROLE));
         model.addAttribute("isStall", stall);
         // 管理员与商家都展示状态分栏；商家计数自动限定本店
         model.addAttribute("dishCountAll", countDishes(operator, null));
@@ -213,16 +213,16 @@ public class AdminDishController {
         dto.setSpicyLevel(detail.getSpicyLevel());
         dto.setKcalMin(detail.getKcalMin());
         dto.setKcalMax(detail.getKcalMax());
-        dto.setTags(detail.getTags());
         dto.setAllergen(detail.getAllergen());
         dto.setImageUrl(detail.getImageUrl());
         dto.setDescription(detail.getDescription());
         dto.setStatus(detail.getStatus());
-        List<Long> tagIds = new ArrayList<>();
         for (TagVO tag : tagService.tagsOf(BuddyConstants.TARGET_TYPE_DISH, detail.getId())) {
-            tagIds.add(tag.getId());
+            if (tag.getScope() != null && tag.getScope() == BuddyConstants.TAG_SCOPE_DISH_ROLE) {
+                dto.setRoleTagId(tag.getId());
+                break;
+            }
         }
-        dto.setTagIds(tagIds);
         return dto;
     }
 

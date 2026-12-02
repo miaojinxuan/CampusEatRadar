@@ -1,7 +1,6 @@
 package com.fugs.eat.service.impl;
 
 import com.fugs.eat.common.constant.AppConstant;
-import com.fugs.eat.common.constant.BuddyConstants;
 import com.fugs.eat.common.enums.DishStatusEnum;
 import com.fugs.eat.common.enums.MealTypeEnum;
 import com.fugs.eat.common.enums.MeatTypeEnum;
@@ -25,7 +24,6 @@ import com.fugs.eat.vo.DishCardVO;
 import com.fugs.eat.vo.DishDetailVO;
 import com.fugs.eat.vo.LoginUserVO;
 import com.fugs.eat.vo.StallOptionVO;
-import com.fugs.eat.vo.TagVO;
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -208,7 +206,8 @@ public class DishServiceImpl implements DishService {
         entity.setSpicyLevel(dto.getSpicyLevel());
         entity.setKcalMin(dto.getKcalMin());
         entity.setKcalMax(dto.getKcalMax());
-        entity.setTags(trimToNull(dto.getTags()));
+        // 口味串已废弃：菜品只保留一个角色标签
+        entity.setTags(null);
         entity.setAllergen(trimToNull(dto.getAllergen()));
         entity.setImageUrl(normalizeImageUrl(dto.getImageUrl()));
         entity.setDescription(trimToNull(dto.getDescription()));
@@ -230,15 +229,8 @@ public class DishServiceImpl implements DishService {
             oldStallId = existing.getStallId();
         }
 
-        // 勾选了标签时整体替换关联，并把标签名回写到 tags 串，保证列表筛选与展示一致
-        if (dto.getTagIds() != null && !dto.getTagIds().isEmpty()) {
-            tagService.syncTags(BuddyConstants.TARGET_TYPE_DISH, entity.getId(), dto.getTagIds());
-            String joined = joinTagNames(
-                    tagService.tagsOf(BuddyConstants.TARGET_TYPE_DISH, entity.getId()));
-            if (!joined.isEmpty()) {
-                dishMapper.updateTags(entity.getId(), joined);
-            }
-        }
+        // 菜品角色是唯一保留的标签；保存时整体替换，不勾选则清除
+        tagService.syncDishRole(entity.getId(), dto.getRoleTagId());
 
         stallMapper.refreshAggregate(entity.getStallId());
         if (oldStallId != null && !oldStallId.equals(entity.getStallId())) {
@@ -274,25 +266,6 @@ public class DishServiceImpl implements DishService {
         if (operator.getStallId() == null || !operator.getStallId().equals(stallId)) {
             throw new BusinessException(ResultCode.FORBIDDEN.getCode(), "只能维护自己档口的菜品");
         }
-    }
-
-    /** 标签名拼成逗号串，长度按 dish.tags 的 120 上限截断。 */
-    private String joinTagNames(List<TagVO> tags) {
-        StringBuilder sb = new StringBuilder();
-        for (TagVO tag : tags) {
-            if (tag == null || tag.getName() == null) {
-                continue;
-            }
-            int addition = tag.getName().length() + (sb.length() > 0 ? 1 : 0);
-            if (sb.length() + addition > 120) {
-                break;
-            }
-            if (sb.length() > 0) {
-                sb.append(',');
-            }
-            sb.append(tag.getName());
-        }
-        return sb.toString();
     }
 
     /**

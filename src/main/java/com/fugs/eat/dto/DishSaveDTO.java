@@ -1,7 +1,6 @@
 package com.fugs.eat.dto;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 /**
  * 菜品新增 / 编辑表单。
@@ -17,13 +16,12 @@ public class DishSaveDTO {
     private Integer spicyLevel;
     private Integer kcalMin;
     private Integer kcalMax;
-    private String tags;
     private String allergen;
     private String imageUrl;
     private String description;
     private Integer status;
-    /** 后台勾选的标签；非空时整体替换 tag_rel 并回写 tags 串。 */
-    private List<Long> tagIds;
+    /** 菜品角色标签 id（scope=6，单选）。 */
+    private Long roleTagId;
 
     public Long getId() {
         return id;
@@ -97,14 +95,6 @@ public class DishSaveDTO {
         this.kcalMax = kcalMax;
     }
 
-    public String getTags() {
-        return tags;
-    }
-
-    public void setTags(String tags) {
-        this.tags = tags;
-    }
-
     public String getAllergen() {
         return allergen;
     }
@@ -137,16 +127,11 @@ public class DishSaveDTO {
         this.status = status;
     }
 
-    public List<Long> getTagIds() {
-        return tagIds;
+    public Long getRoleTagId() {
+        return roleTagId;
     }
 
-    public void setTagIds(List<Long> tagIds) {
-        this.tagIds = tagIds;
-    }
-
-    /** JSP 判断标签是否已选，避免在 EL 里对 null 列表调用 contains。 */
-    public boolean hasTag(Long id) {
-        return tagIds != null && id != null && tagIds.contains(id);
+    public void setRoleTagId(Long roleTagId) {
+        this.roleTagId = roleTagId;
     }
 }

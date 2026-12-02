@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>摇一摇 · 福工商干饭雷达</title>
-    <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261209">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
@@ -113,7 +113,7 @@
                             <c:if test="${item.mealType == m.code}">
                                 <c:set var="slotHas" value="true"/>
                                 <a class="slot-dish" href="${ctx}/dish/${item.dishId}">
-                                    <span class="slot-name"><c:out value="${item.name}"/></span>
+                                    <span class="slot-name"><c:out value="${empty item.comboText ? item.name : item.comboText}"/></span>
                                     <span class="slot-meta">${item.createTime}<c:if test="${item.eaten == 1}"> · 已吃</c:if></span>
                                 </a>
                             </c:if>
@@ -135,6 +135,6 @@
     </div>
 </footer>
 
-<script src="${ctx}/static/js/pick.js" defer></script>
+<script src="${ctx}/static/js/pick.js?v=20261209" defer></script>
 </body>
 </html>

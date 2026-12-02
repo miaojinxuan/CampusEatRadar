@@ -9,7 +9,7 @@
     <title>邀请码 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
-    <link rel="stylesheet" href="${ctx}/static/css/admin.css">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261208">
 </head>
 <body class="admin-body">
 

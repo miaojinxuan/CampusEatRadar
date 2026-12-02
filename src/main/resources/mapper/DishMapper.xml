@@ -29,10 +29,18 @@
         <result column="deleted" property="deleted"/>
     </resultMap>
 
+    <!-- 菜品角色：每个菜品只挂一个 scope=6 的角色标签。 -->
+    <sql id="RoleNameExpr">
+        (SELECT t.name FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+         WHERE tr.target_type = 1 AND tr.target_id = d.id AND t.scope = 6
+         ORDER BY t.id ASC LIMIT 1)
+    </sql>
+
     <!-- 卡片列表列：只取列表需要的字段，避免 SELECT *。 -->
     <sql id="CardColumns">
         d.id, d.name, d.price, d.meal_type, d.meat_type, d.spicy_level, d.tags,
         d.image_url, d.avg_score, d.bayes_score, d.score_cnt, d.status,
+        <include refid="RoleNameExpr"/> AS role_name,
         s.name AS stall_name, s.floor_no, c.name AS canteen_name
     </sql>
 
@@ -66,7 +74,11 @@
         </if>
         <if test="keyword != null and keyword != ''">
             AND (d.name LIKE CONCAT('%', #{keyword}, '%')
-                 OR d.tags LIKE CONCAT('%', #{keyword}, '%'))
+                 OR EXISTS (SELECT 1 FROM tag_rel tr
+                            JOIN tag t ON t.id = tr.tag_id
+                            WHERE tr.target_type = 1 AND tr.target_id = d.id
+                              AND t.scope = 6
+                              AND t.name LIKE CONCAT('%', #{keyword}, '%')))
         </if>
         <if test="tagId != null">
             AND EXISTS (SELECT 1 FROM tag_rel tr
@@ -189,7 +201,8 @@
     <select id="selectPickCandidates" resultType="com.fugs.eat.vo.PickCandidateVO">
         SELECT d.id, d.name, d.price, d.bayes_score, d.score_cnt, d.pick_cnt, d.image_url,
                d.stall_id, s.name AS stall_name, s.floor_no, s.category AS stall_category,
-               c.name AS canteen_name
+               c.id AS canteen_id, c.name AS canteen_name,
+               <include refid="RoleNameExpr"/> AS dish_role
         FROM dish d
         JOIN stall s ON s.id = d.stall_id
         JOIN canteen c ON c.id = s.canteen_id
@@ -226,6 +239,30 @@
         WHERE id = #{id}
           AND deleted = 0
     </update>
+
+    <!-- 回放一餐组合的搭配菜，用于今日食签展示。 -->
+    <select id="selectPickCandidatesByIds" resultType="com.fugs.eat.vo.PickCandidateVO">
+        SELECT d.id, d.name, d.price, d.image_url,
+               d.stall_id, s.name AS stall_name, s.floor_no,
+               c.id AS canteen_id, c.name AS canteen_name,
+               <include refid="RoleNameExpr"/> AS dish_role
+        FROM dish d
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE d.deleted = 0
+        <choose>
+            <when test="ids != null and ids.size() > 0">
+                AND d.id IN
+                <foreach collection="ids" item="did" open="(" separator="," close=")">
+                    #{did}
+                </foreach>
+            </when>
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+        ORDER BY d.id ASC
+    </select>
 
     <!--
       相似菜品：共享标签优先，其次同档口；排除自己与下架菜，最多 limit 条。

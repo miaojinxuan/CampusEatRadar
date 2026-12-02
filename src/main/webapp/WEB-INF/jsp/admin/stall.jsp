@@ -12,7 +12,7 @@
     <title>档口管理 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
-    <link rel="stylesheet" href="${ctx}/static/css/admin.css">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261208">
 </head>
 <body class="admin-body">
 
@@ -28,6 +28,7 @@
                 <p class="muted">维护食堂下的档口、负责人与启停状态；停用后前台不再展示该档口菜品。</p>
             </div>
             <div>
+                <a class="btn btn-primary btn-sm" href="${ctx}/admin/stalls?new=1">新增档口</a>
                 <span class="muted"><c:out value="${sessionScope.loginUser.nickname}"/></span>
                 <a class="btn btn-ghost btn-sm" href="${ctx}/logout">退出</a>
             </div>
@@ -67,7 +68,8 @@
             <a class="btn btn-ghost btn-sm" href="${ctx}/admin/stalls">重置</a>
         </form>
 
-        <div class="admin-dish-grid">
+        <div class="admin-dish-grid" data-editor-drawer
+             data-auto-open="${not empty form.id or not empty error}">
             <section class="admin-card">
                 <h2 class="card-title">${empty form.id ? '新增档口' : '编辑档口'}</h2>
                 <form method="post" action="${ctx}/admin/stall/save">
@@ -257,5 +259,6 @@
     </main>
 </div>
 
+<script src="${ctx}/static/js/admin-drawer.js?v=20261208" defer></script>
 </body>
 </html>

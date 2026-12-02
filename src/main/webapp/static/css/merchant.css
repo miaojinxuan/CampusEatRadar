@@ -327,6 +327,11 @@
     gap: 16px;
 }
 
+/* 商家端同样使用全宽列表 + 抽屉编辑 */
+.merchant-main .admin-dish-grid[data-editor-drawer] {
+    display: block;
+}
+
 .merchant-main .admin-card {
     background: var(--paper);
     border: 1px solid var(--line);

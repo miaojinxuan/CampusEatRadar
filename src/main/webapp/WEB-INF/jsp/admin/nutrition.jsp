@@ -10,7 +10,7 @@
     <title>营养管理 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
-    <link rel="stylesheet" href="${ctx}/static/css/admin.css">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261208">
 </head>
 <body class="admin-body">
 
@@ -26,6 +26,7 @@
                 <p class="muted">按标准一份录入；缺失营养的菜品前台不能记餐，也不会按 0 千卡计入。</p>
             </div>
             <div>
+                <a class="btn btn-primary btn-sm" href="${ctx}/admin/nutrition?new=1">录入 / 导入</a>
                 <span class="muted"><c:out value="${sessionScope.loginUser.nickname}"/></span>
                 <a class="btn btn-ghost btn-sm" href="${ctx}/logout">退出</a>
             </div>
@@ -64,7 +65,8 @@
             <a class="${status == 0 ? 'active' : ''}" href="${ctx}/admin/nutrition?status=0">缺失</a>
         </nav>
 
-        <div class="admin-dish-grid">
+        <div class="admin-dish-grid" data-editor-drawer
+             data-auto-open="${not empty form.dishId or not empty error}">
             <div class="nutrition-admin-stack">
                 <section class="admin-card">
                     <h2 class="card-title">
@@ -283,5 +285,6 @@
     </main>
 </div>
 
+<script src="${ctx}/static/js/admin-drawer.js?v=20261208" defer></script>
 </body>
 </html>

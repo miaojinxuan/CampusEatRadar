@@ -2,6 +2,7 @@ package com.fugs.eat.vo;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * 摇一摇结果 / 今日食签条目。
@@ -28,6 +29,16 @@ public class PickResultVO implements Serializable {
     private String createTime;
     private Integer eaten;
     private Integer feedback;
+    /** 一餐组合里除 anchor 之外的搭配菜 id，逗号分隔。 */
+    private String comboIds;
+    /** 今日食签展示用：整组菜名，如 香菇滑鸡饭 + 剁椒鱼头 + 柠檬茶。 */
+    private String comboText;
+    /** 当前结果的整组菜品，anchor 在第一位。 */
+    private List<PickResultVO> combo;
+    /** 菜品角色：主食 / 主菜 / 配菜 / 饮品。 */
+    private String roleName;
+    /** 整组合计价格。 */
+    private BigDecimal totalPrice;
 
     public Long getPickId() {
         return pickId;
@@ -171,5 +182,45 @@ public class PickResultVO implements Serializable {
 
     public void setFeedback(Integer feedback) {
         this.feedback = feedback;
+    }
+
+    public String getComboIds() {
+        return comboIds;
+    }
+
+    public void setComboIds(String comboIds) {
+        this.comboIds = comboIds;
+    }
+
+    public String getComboText() {
+        return comboText;
+    }
+
+    public void setComboText(String comboText) {
+        this.comboText = comboText;
+    }
+
+    public List<PickResultVO> getCombo() {
+        return combo;
+    }
+
+    public void setCombo(List<PickResultVO> combo) {
+        this.combo = combo;
+    }
+
+    public String getRoleName() {
+        return roleName;
+    }
+
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
+    }
+
+    public BigDecimal getTotalPrice() {
+        return totalPrice;
+    }
+
+    public void setTotalPrice(BigDecimal totalPrice) {
+        this.totalPrice = totalPrice;
     }
 }

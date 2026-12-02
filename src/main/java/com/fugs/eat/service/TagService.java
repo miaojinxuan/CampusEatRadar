@@ -33,6 +33,9 @@ public interface TagService {
     /** 整体替换某个业务对象的标签：先清空再按 tagIds 挂载，并回算使用次数。 */
     void syncTags(int targetType, Long targetId, List<Long> tagIds);
 
+    /** 设置菜品角色：清空该菜品的全部标签，只保留一个 scope=6 的角色标签。 */
+    void syncDishRole(Long dishId, Long roleTagId);
+
     /** 按名称取启用标签，不存在则新建并直接启用；名称非法或已存在但未启用时返回 null。 */
     Long findOrCreateEnabled(String name, int scope);
 

@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>福工商干饭雷达</title>
-    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261202b">
+    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261204">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>

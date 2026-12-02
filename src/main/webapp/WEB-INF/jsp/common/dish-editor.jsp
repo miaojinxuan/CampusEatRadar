@@ -12,7 +12,8 @@
     <div class="alert alert-error"><c:out value="${error}"/></div>
 </c:if>
 
-<div class="admin-dish-grid">
+<div class="admin-dish-grid" data-editor-drawer
+     data-auto-open="${not empty form.id or not empty error}">
     <section class="admin-card">
         <h2 class="card-title">
             <c:choose>
@@ -119,21 +120,17 @@
             </div>
 
             <div class="form-group">
-                <label class="form-label">标签（可多选）</label>
-                <c:forEach items="${allTags}" var="tag">
-                    <label class="tag-check">
-                        <input type="checkbox" name="tagIds" value="${tag.id}"
-                               ${form.hasTag(tag.id) ? 'checked' : ''}>
-                        <span>#<c:out value="${tag.name}"/></span>
-                    </label>
-                </c:forEach>
-                <p class="form-help">勾选后保存会整体替换标签关联，并同步下面的标签串；不勾选则保留原有关联。</p>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label" for="tags">自定义标签串</label>
-                <input class="form-input" id="tags" name="tags" type="text" maxlength="120"
-                       value="${fn:escapeXml(form.tags)}" placeholder="逗号分隔：下饭,量大">
+                <label class="form-label">菜品角色</label>
+                <div class="role-radio-row">
+                    <c:forEach items="${roleTags}" var="tag">
+                        <label class="tag-check">
+                            <input type="radio" name="roleTagId" value="${tag.id}" required
+                                   ${form.roleTagId == tag.id ? 'checked' : ''}>
+                            <span><c:out value="${tag.name}"/></span>
+                        </label>
+                    </c:forEach>
+                </div>
+                <p class="form-help">一餐按“主食 + 主菜 + 可选配菜/饮品”搭配；每道菜只保留这一个标签。</p>
             </div>
 
             <div class="form-group">

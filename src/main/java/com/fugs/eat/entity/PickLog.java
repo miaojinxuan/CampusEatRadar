@@ -18,6 +18,8 @@ public class PickLog {
     private LocalDateTime eatenTime;
     private Integer feedback;
     private String reqId;
+    /** 一餐组合的搭配菜 id，逗号分隔；anchor 仍在 dishId。 */
+    private String comboIds;
     private LocalDateTime createTime;
 
     public Long getId() {
@@ -98,6 +100,14 @@ public class PickLog {
 
     public void setReqId(String reqId) {
         this.reqId = reqId;
+    }
+
+    public String getComboIds() {
+        return comboIds;
+    }
+
+    public void setComboIds(String comboIds) {
+        this.comboIds = comboIds;
     }
 
     public LocalDateTime getCreateTime() {
