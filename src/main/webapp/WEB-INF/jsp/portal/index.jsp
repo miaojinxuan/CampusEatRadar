@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261204">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
@@ -121,6 +122,10 @@
             </c:choose>
         </article>
     </section>
+
+    <div class="container">
+        <%@ include file="common/highlight-food-pulse.jsp" %>
+    </div>
 
     <c:if test="${not empty notices}">
         <section class="container notice-strip" aria-label="校园公告">
@@ -245,5 +250,6 @@
 </footer>
 
 <script src="${ctx}/static/js/app.js?v=m10" defer></script>
+<script src="${ctx}/static/js/highlight-pulse.js?v=20261211" defer></script>
 </body>
 </html>

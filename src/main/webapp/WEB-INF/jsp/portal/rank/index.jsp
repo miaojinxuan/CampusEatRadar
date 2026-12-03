@@ -16,6 +16,7 @@
         · 福工商干饭雷达
     </title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
@@ -83,6 +84,8 @@
         <a class="<c:if test='${type == "hot"}'>active</c:if>" href="${ctx}/ranks?type=hot">热度榜</a>
         <a class="<c:if test='${type == "value"}'>active</c:if>" href="${ctx}/ranks?type=value">性价比榜</a>
     </nav>
+
+    <%@ include file="../common/highlight-combo-rank.jsp" %>
 
     <c:choose>
         <c:when test="${empty items}">
@@ -152,5 +155,6 @@
     </div>
 </footer>
 
+<script src="${ctx}/static/js/highlight-combo.js?v=20261210" defer></script>
 </body>
 </html>

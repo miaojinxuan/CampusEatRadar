@@ -11,7 +11,7 @@
     <title>饭搭子审核 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
-    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261208">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261213">
 </head>
 <body class="admin-body">
 

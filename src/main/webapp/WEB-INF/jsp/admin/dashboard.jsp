@@ -9,7 +9,8 @@
     <title>Dashboard · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
-    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261208">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261213">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
 </head>
 <body class="admin-body">
 
@@ -24,7 +25,7 @@
                 <h1>Dashboard</h1>
                 <p class="muted">待审 ${dashboard.pendingReview} · 举报 ${dashboard.pendingReport} · 申诉 ${dashboard.pendingAppeal} · 宝藏 ${dashboard.pendingSpot}</p>
             </div>
-            <div>
+            <div class="admin-topbar-actions">
                 <a class="btn btn-ghost btn-sm" href="${ctx}/">查看前台</a>
                 <span class="muted"><c:out value="${sessionScope.loginUser.nickname}"/></span>
                 <a class="btn btn-ghost btn-sm" href="${ctx}/logout">退出</a>
@@ -79,6 +80,9 @@
                         data-export-url="/admin/export/dish">导出全量菜品</button>
             </div>
         </section>
+
+        <c:set var="wishScope" value="admin"/>
+        <%@ include file="../portal/common/highlight-wish-board.jsp" %>
 
         <div id="dashboardCharts" data-ctx="${ctx}" data-dish-id="${topDishes[0].dishId}">
             <section class="admin-chart-grid" aria-label="统计图表">
@@ -147,6 +151,7 @@
     </main>
 </div>
 
+<script src="${ctx}/static/js/highlight-wish.js?v=20261210" defer></script>
 <script src="${ctx}/static/vendor/echarts/5/echarts.min.js" defer></script>
 <script src="${ctx}/static/js/admin.js" defer></script>
 </body>

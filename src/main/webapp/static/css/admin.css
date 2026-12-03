@@ -78,10 +78,18 @@
 
 .admin-topbar {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
     margin-bottom: 18px;
+}
+
+.admin-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    padding-top: 4px;
 }
 
 .admin-topbar h1 {
@@ -473,6 +481,28 @@ body.editor-drawer-open {
 }
 
 /* ===== 评价审核（M3） ===== */
+.audit-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.audit-toolbar .audit-tabs {
+    margin-bottom: 0;
+}
+
+.audit-tabs-source {
+    justify-content: flex-end;
+}
+
+.audit-hint {
+    margin: 0 0 14px;
+    font-size: 12px;
+}
+
 .audit-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -584,9 +614,13 @@ body.editor-drawer-open {
 }
 
 .admin-quick {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
+}
+
+.admin-quick .btn {
+    justify-content: center;
 }
 
 .admin-chart-grid {
@@ -821,4 +855,17 @@ body.editor-drawer-open {
 .admin-table .form-select {
     padding: 6px 8px;
     font-size: 12px;
+}
+
+/* 快捷入口与下方四列内容对齐 */
+@media (max-width: 720px) {
+    .admin-quick {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .admin-quick {
+        grid-template-columns: 1fr;
+    }
 }

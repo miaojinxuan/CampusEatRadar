@@ -10,6 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><c:out value="${taste.nickname}"/> 的干饭画像 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
@@ -181,6 +182,8 @@
                     </div>
                 </div>
             </section>
+
+            <%@ include file="../common/highlight-taste-neighbors.jsp" %>
         </c:otherwise>
     </c:choose>
 
@@ -222,6 +225,7 @@
 <c:if test="${not taste.hiddenView and not taste.generating}">
     <script src="${ctx}/static/vendor/echarts/5/echarts.min.js"></script>
     <script src="${ctx}/static/js/taste-radar.js?v=m14" defer></script>
+    <script src="${ctx}/static/js/highlight-neighbors.js?v=20261210" defer></script>
 </c:if>
 </body>
 </html>

@@ -30,6 +30,7 @@ import com.fugs.eat.service.ScoreService;
 import com.fugs.eat.service.TagService;
 import com.fugs.eat.service.TasteProfileService;
 import com.fugs.eat.service.UserNoticeService;
+import com.fugs.eat.service.highlight.ReviewTrustService;
 import com.fugs.eat.util.MaskUtil;
 import com.fugs.eat.vo.AuditItemVO;
 import com.fugs.eat.vo.LoginUserVO;
@@ -92,6 +93,9 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Autowired
     private ReviewReplyMapper reviewReplyMapper;
+
+    @Autowired
+    private ReviewTrustService reviewTrustService;
 
     @Autowired
     private DishMapper dishMapper;
@@ -432,6 +436,7 @@ public class ReviewServiceImpl implements ReviewService {
             item.setAuditStatusDesc(status == null ? "" : status.getDesc());
             item.setModerationSourceDesc(sourceDesc(item.getModerationSource()));
         }
+        reviewTrustService.enrichAudit(rows);
         return PageResult.of(pageInfo.getTotal(), pageNum, pageSize, rows);
     }
 
@@ -603,6 +608,7 @@ public class ReviewServiceImpl implements ReviewService {
             }
             ids.add(vo.getId());
         }
+        reviewTrustService.enrichReviews(list);
         if (!withReplies) {
             return;
         }

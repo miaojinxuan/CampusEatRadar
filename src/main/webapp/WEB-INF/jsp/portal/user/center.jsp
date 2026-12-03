@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>个人中心 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
@@ -66,6 +67,10 @@
             </div>
         </div>
     </section>
+
+    <%@ include file="../common/highlight-meal-calendar.jsp" %>
+
+    <%@ include file="../common/highlight-wrapped.jsp" %>
 
     <section class="taste-card" aria-label="我的干饭画像">
         <div class="section-head">
@@ -317,5 +322,7 @@
     <script src="${ctx}/static/js/taste-radar.js?v=m14" defer></script>
 </c:if>
 <script src="${ctx}/static/js/app.js?v=m10" defer></script>
+<script src="${ctx}/static/js/highlight-calendar.js?v=20261210" defer></script>
+<script src="${ctx}/static/js/highlight-wrapped.js?v=20261210" defer></script>
 </body>
 </html>

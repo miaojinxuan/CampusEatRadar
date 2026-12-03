@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fugs.eat.mapper.HighlightMapper">
+
+    <!--
+      M16 无新增表亮点功能：全部为只读聚合。
+      食潮：把近 24h 的摇中/吃过/记餐与近 7d 的评价/收藏按菜品+类型汇总，
+            平均时间差交给 PulseScoreFunction 做指数衰减。
+    -->
+    <select id="selectPulseEvents" resultType="com.fugs.eat.vo.PulseEventRowVO">
+        SELECT t.dish_id,
+               t.event_type,
+               COUNT(*) AS cnt,
+               AVG(TIMESTAMPDIFF(MINUTE, t.create_time, NOW())) / 60.0 AS avg_hours
+        FROM (
+            SELECT dish_id, 1 AS event_type, create_time
+            FROM pick_log
+            WHERE create_time &gt;= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+              AND feedback &lt;&gt; 2
+            UNION ALL
+            SELECT dish_id, 2 AS event_type, create_time
+            FROM pick_log
+            WHERE create_time &gt;= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+              AND eaten = 1
+            UNION ALL
+            SELECT dish_id, 3 AS event_type, create_time
+            FROM meal_log
+            WHERE create_time &gt;= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+              AND dish_id IS NOT NULL
+            UNION ALL
+            SELECT dish_id, 4 AS event_type, create_time
+            FROM review
+            WHERE create_time &gt;= DATE_SUB(NOW(), INTERVAL 7 DAY)
+              AND audit_status = 1
+              AND deleted = 0
+            UNION ALL
+            SELECT dish_id, 5 AS event_type, create_time
+            FROM favorite
+            WHERE create_time &gt;= DATE_SUB(NOW(), INTERVAL 7 DAY)
+            UNION ALL
+            SELECT dish_id, 6 AS event_type, create_time
+            FROM pick_log
+            WHERE create_time &gt;= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+              AND feedback = 2
+        ) t
+        GROUP BY t.dish_id, t.event_type
+    </select>
+
+    <select id="selectDishBriefs" resultType="com.fugs.eat.vo.DishBriefVO">
+        SELECT d.id AS dish_id,
+               d.name,
+               d.price,
+               d.image_url,
+               s.name AS stall_name,
+               (SELECT n.calories_kcal FROM dish_nutrition n
+                WHERE n.dish_id = d.id LIMIT 1) AS kcal
+        FROM dish d
+        JOIN stall s ON s.id = d.stall_id
+        WHERE d.deleted = 0
+          AND d.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 组合榜：只取带搭配菜的摇中记录，组合键在 Java 侧生成。 -->
+    <select id="selectComboRows" resultType="com.fugs.eat.vo.ComboSourceRowVO">
+        SELECT dish_id, combo_ids
+        FROM pick_log
+        WHERE combo_ids IS NOT NULL
+          AND combo_ids &lt;&gt; ''
+          AND create_time &gt;= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+        ORDER BY id DESC
+    </select>
+
+    <!-- 干饭日历：三类来源合并，只返回有记录的日期。 -->
+    <select id="selectActivityDays" resultType="com.fugs.eat.vo.ActivityDayRowVO">
+        SELECT DATE_FORMAT(log_date, '%Y-%m-%d') AS `date`,
+               'meal' AS `source`,
+               COUNT(*) AS cnt
+        FROM meal_log
+        WHERE user_id = #{userId}
+          AND log_date BETWEEN #{start} AND #{end}
+        GROUP BY log_date
+        UNION ALL
+        SELECT DATE_FORMAT(pick_date, '%Y-%m-%d') AS `date`,
+               'pick' AS `source`,
+               COUNT(*) AS cnt
+        FROM pick_log
+        WHERE user_id = #{userId}
+          AND eaten = 1
+          AND pick_date BETWEEN #{start} AND #{end}
+        GROUP BY pick_date
+        UNION ALL
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS `date`,
+               'review' AS `source`,
+               COUNT(*) AS cnt
+        FROM review
+        WHERE user_id = #{userId}
+          AND deleted = 0
+          AND create_time &gt;= #{start}
+          AND create_time &lt; DATE_ADD(#{end}, INTERVAL 1 DAY)
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d')
+    </select>
+
+    <!-- 三张卡候选：一次取回口碑、辣度与营养，排序与分卡在 Service 纯函数完成。 -->
+    <select id="selectThreeCardCandidates" resultType="com.fugs.eat.vo.ThreeCardCandidateVO">
+        SELECT d.id AS dish_id,
+               d.name,
+               d.price,
+               d.image_url,
+               d.bayes_score,
+               d.score_cnt,
+               d.pick_cnt,
+               d.spicy_level,
+               (SELECT n.calories_kcal FROM dish_nutrition n
+                WHERE n.dish_id = d.id LIMIT 1) AS kcal,
+               (SELECT n.protein_g FROM dish_nutrition n
+                WHERE n.dish_id = d.id LIMIT 1) AS protein,
+               s.name AS stall_name,
+               s.floor_no,
+               s.id AS stall_id,
+               c.name AS canteen_name,
+               c.id AS canteen_id,
+               (SELECT t.name FROM tag_rel tr JOIN tag t ON t.id = tr.tag_id
+                WHERE tr.target_type = 1 AND tr.target_id = d.id AND t.scope = 6
+                ORDER BY t.id ASC LIMIT 1) AS dish_role
+        FROM dish d
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE d.deleted = 0
+          AND d.status = 1
+          AND s.status = 1
+        <if test="q.mealType != null">
+            AND (d.meal_type = #{q.mealType} OR d.meal_type = 5)
+        </if>
+        <if test="q.canteenId != null">
+            AND s.canteen_id = #{q.canteenId}
+        </if>
+        <if test="q.maxPrice != null">
+            AND d.price &lt;= #{q.maxPrice}
+        </if>
+        <if test="q.noSpicy != null and q.noSpicy">
+            AND d.spicy_level = 0
+        </if>
+        ORDER BY COALESCE(d.bayes_score, 0) DESC, d.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- Wrapped 汇总：一条 SQL 取回区间内所有计数，避免多次往返。 -->
+    <select id="selectWrappedSummary" resultType="com.fugs.eat.vo.WrappedSummaryVO">
+        SELECT
+            (SELECT COUNT(*) FROM meal_log m
+             WHERE m.user_id = #{userId} AND m.log_date BETWEEN #{start} AND #{end}) AS meal_cnt,
+            (SELECT COALESCE(SUM(m.calories_kcal), 0) FROM meal_log m
+             WHERE m.user_id = #{userId} AND m.log_date BETWEEN #{start} AND #{end}) AS calories,
+            (SELECT COALESCE(SUM(m.protein_g), 0) FROM meal_log m
+             WHERE m.user_id = #{userId} AND m.log_date BETWEEN #{start} AND #{end}) AS protein,
+            (SELECT COUNT(DISTINCT m.dish_id) FROM meal_log m
+             WHERE m.user_id = #{userId} AND m.log_date BETWEEN #{start} AND #{end}
+               AND m.dish_id IS NOT NULL) AS dish_kinds,
+            (SELECT COUNT(*) FROM meal_log m
+             WHERE m.user_id = #{userId} AND m.log_date BETWEEN #{start} AND #{end}
+               AND (m.meal_type = 4 OR HOUR(m.create_time) &gt;= 21)) AS late_night_cnt,
+            (SELECT DATE_FORMAT(MAX(m.create_time), '%m-%d %H:%i') FROM meal_log m
+             WHERE m.user_id = #{userId} AND m.log_date BETWEEN #{start} AND #{end}) AS latest_meal,
+            (SELECT COALESCE(SUM(d.price * m.servings), 0) FROM meal_log m
+             JOIN dish d ON d.id = m.dish_id
+             WHERE m.user_id = #{userId} AND m.log_date BETWEEN #{start} AND #{end}) AS cost,
+            (SELECT COUNT(*) FROM review r
+             WHERE r.user_id = #{userId} AND r.deleted = 0
+               AND r.create_time &gt;= #{start}
+               AND r.create_time &lt; DATE_ADD(#{end}, INTERVAL 1 DAY)) AS review_cnt,
+            (SELECT COALESCE(AVG(r.score_overall), 0) FROM review r
+             WHERE r.user_id = #{userId} AND r.deleted = 0
+               AND r.create_time &gt;= #{start}
+               AND r.create_time &lt; DATE_ADD(#{end}, INTERVAL 1 DAY)) AS review_avg,
+            (SELECT COUNT(*) FROM pick_log p
+             WHERE p.user_id = #{userId} AND p.pick_date BETWEEN #{start} AND #{end}) AS pick_cnt,
+            (SELECT COUNT(*) FROM pick_log p
+             WHERE p.user_id = #{userId} AND p.pick_date BETWEEN #{start} AND #{end}
+               AND p.eaten = 1) AS eaten_cnt,
+            (SELECT COUNT(*) FROM favorite f
+             WHERE f.user_id = #{userId}
+               AND f.create_time &gt;= #{start}
+               AND f.create_time &lt; DATE_ADD(#{end}, INTERVAL 1 DAY)) AS favorite_cnt
+    </select>
+
+    <!-- Wrapped 最常吃菜品：按记餐次数排序，名称取快照。 -->
+    <select id="selectWrappedTopDishes" resultType="com.fugs.eat.vo.WrappedTopDishVO">
+        SELECT m.dish_id,
+               MAX(m.name_snapshot) AS name,
+               COUNT(*) AS `count`,
+               MAX(d.price) AS price
+        FROM meal_log m
+        LEFT JOIN dish d ON d.id = m.dish_id
+        WHERE m.user_id = #{userId}
+          AND m.log_date BETWEEN #{start} AND #{end}
+          AND m.dish_id IS NOT NULL
+        GROUP BY m.dish_id
+        ORDER BY COUNT(*) DESC, MAX(m.create_time) DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- Wrapped 最常去食堂：记餐关联到食堂后聚合。 -->
+    <select id="selectWrappedTopCanteens" resultType="com.fugs.eat.vo.WrappedTopCanteenVO">
+        SELECT c.name AS canteen_name,
+               COUNT(*) AS `count`
+        FROM meal_log m
+        JOIN dish d ON d.id = m.dish_id
+        JOIN stall s ON s.id = d.stall_id
+        JOIN canteen c ON c.id = s.canteen_id
+        WHERE m.user_id = #{userId}
+          AND m.log_date BETWEEN #{start} AND #{end}
+        GROUP BY c.id, c.name
+        ORDER BY COUNT(*) DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 口味邻居：只取公开且有一定置信度的画像，不返回隐私字段。 -->
+    <select id="selectPublicTasteProfiles" resultType="com.fugs.eat.vo.TasteNeighborRowVO">
+        SELECT p.user_id,
+               u.nickname,
+               p.persona_name,
+               p.radar,
+               p.top_tags,
+               p.confidence
+        FROM user_taste_profile p
+        JOIN sys_user u ON u.id = p.user_id
+        WHERE p.hidden = 0
+          AND p.confidence &gt;= 1
+          AND p.user_id &lt;&gt; #{excludeUserId}
+        ORDER BY p.confidence DESC, p.user_id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 共同菜品底表：收藏 + 有效评价，按用户与菜品去重。 -->
+    <select id="selectUserDishNames" resultType="com.fugs.eat.vo.UserDishRowVO">
+        SELECT t.user_id, t.dish_id, MAX(t.name) AS name
+        FROM (
+            SELECT f.user_id, f.dish_id, d.name
+            FROM favorite f
+            JOIN dish d ON d.id = f.dish_id
+            WHERE d.deleted = 0
+              AND f.user_id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            UNION ALL
+            SELECT r.user_id, r.dish_id, d.name
+            FROM review r
+            JOIN dish d ON d.id = r.dish_id
+            WHERE r.deleted = 0
+              AND r.audit_status = 1
+              AND d.deleted = 0
+              AND r.user_id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        ) t
+        GROUP BY t.user_id, t.dish_id
+    </select>
+
+    <!-- 许愿榜原始行：只统计审核通过的许愿瓶。 -->
+    <select id="selectWishRows" resultType="com.fugs.eat.vo.WishRowVO">
+        SELECT b.id,
+               b.dish_id,
+               d.name AS dish_name,
+               b.stall_id,
+               s.name AS stall_name,
+               b.canteen_id,
+               c.name AS canteen_name,
+               b.reply_cnt
+        FROM drift_bottle b
+        LEFT JOIN dish d ON d.id = b.dish_id
+        LEFT JOIN stall s ON s.id = b.stall_id
+        LEFT JOIN canteen c ON c.id = b.canteen_id
+        WHERE b.type = 3
+          AND b.status = 1
+          AND b.create_time &gt;= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+        <if test="stallId != null">
+            AND b.stall_id = #{stallId}
+        </if>
+        ORDER BY b.id DESC
+    </select>
+
+    <!-- 许愿瓶标签：target_type=6。 -->
+    <select id="selectWishTags" resultType="com.fugs.eat.vo.WishTagRowVO">
+        SELECT tr.target_id AS bottle_id, t.name
+        FROM tag_rel tr
+        JOIN tag t ON t.id = tr.tag_id
+        WHERE tr.target_type = 6
+          AND t.status = 1
+          AND tr.target_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 评价可信度：评价自身的风险分 + 用户信用分与注册时长。 -->
+    <select id="selectReviewTrustRows" resultType="com.fugs.eat.vo.ReviewTrustRowVO">
+        SELECT r.id AS review_id,
+               r.user_id,
+               COALESCE(r.risk_score, 0) AS risk_score,
+               COALESCE(r.report_cnt, 0) AS report_cnt,
+               COALESCE(r.useful_cnt, 0) AS useful_cnt,
+               COALESCE(u.credit, 100) AS credit,
+               DATEDIFF(NOW(), u.create_time) AS register_days
+        FROM review r
+        LEFT JOIN sys_user u ON u.id = r.user_id
+        WHERE r.id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+</mapper>

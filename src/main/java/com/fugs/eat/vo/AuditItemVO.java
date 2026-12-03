@@ -30,6 +30,11 @@ public class AuditItemVO implements Serializable {
     private String moderationSourceDesc;
     private String moderationReason;
 
+    /** M16 评价可信度：分数 0~100、等级与展示文案。 */
+    private Integer trustScore;
+    private String trustLevel;
+    private String trustLabel;
+
     public Long getId() {
         return id;
     }
@@ -172,5 +177,29 @@ public class AuditItemVO implements Serializable {
 
     public void setModerationReason(String moderationReason) {
         this.moderationReason = moderationReason;
+    }
+
+    public Integer getTrustScore() {
+        return trustScore;
+    }
+
+    public void setTrustScore(Integer trustScore) {
+        this.trustScore = trustScore;
+    }
+
+    public String getTrustLevel() {
+        return trustLevel;
+    }
+
+    public void setTrustLevel(String trustLevel) {
+        this.trustLevel = trustLevel;
+    }
+
+    public String getTrustLabel() {
+        return trustLabel;
+    }
+
+    public void setTrustLabel(String trustLabel) {
+        this.trustLabel = trustLabel;
     }
 }

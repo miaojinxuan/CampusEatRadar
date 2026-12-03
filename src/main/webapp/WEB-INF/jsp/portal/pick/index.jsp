@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>摇一摇 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261209">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
@@ -92,9 +93,16 @@
         </button>
         <p class="form-help" id="pickHint">点击按钮，或在手机上直接摇一摇；iOS 会先询问动作权限。</p>
         <div id="pickError" class="alert alert-error" hidden></div>
+        <c:if test="${highlightEnabled and highlightThreeCardsEnabled}">
+            <div class="pick-alt-actions">
+                <button id="threeCardsBtn" class="btn btn-ghost" type="button">给我三张卡</button>
+            </div>
+        </c:if>
     </section>
 
     <section id="pickResult" class="pick-result" hidden></section>
+
+    <%@ include file="../common/highlight-three-cards.jsp" %>
 
     <p class="muted">没摇到想吃的？<a href="${ctx}/spots">逛逛校外宝藏</a>，或者 <a href="${ctx}/spot/submit">投稿一家</a>。</p>
 
@@ -136,5 +144,6 @@
 </footer>
 
 <script src="${ctx}/static/js/pick.js?v=20261209" defer></script>
+<script src="${ctx}/static/js/highlight-cards.js?v=20261210" defer></script>
 </body>
 </html>

@@ -87,6 +87,9 @@
         </div>
     </section>
 
+    <c:set var="wishScope" value="merchant"/>
+    <%@ include file="../portal/common/highlight-wish-board.jsp" %>
+
     <section class="merchant-card merchant-col-12" id="notices">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
             <h2 class="merchant-card-title" style="margin:0;">最新通知</h2>
@@ -111,4 +114,5 @@
     </section>
 </div>
 
+<script src="${ctx}/static/js/highlight-wish.js?v=20261210" defer></script>
 <%@ include file="common/footer.jsp" %>

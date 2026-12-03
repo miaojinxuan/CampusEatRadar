@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>菜品管理 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
-    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261208">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261213">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body class="admin-body">

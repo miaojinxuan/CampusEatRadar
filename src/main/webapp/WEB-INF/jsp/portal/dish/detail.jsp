@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><c:out value="${dish.name}"/> · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261209">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
@@ -272,6 +273,9 @@
         </section>
     </c:if>
 
+    <c:set var="comboDishId" value="${dish.id}"/>
+    <%@ include file="../common/highlight-combo-rank.jsp" %>
+
     <section class="detail-reviews">
         <div class="section-head">
             <h2>评价</h2>
@@ -295,6 +299,8 @@
                                     <div>
                                         <strong><c:out value="${review.nickname}"/></strong>
                                         <span class="review-time"><c:out value="${review.createTime}"/></span>
+                                        <c:set var="trustReview" value="${review}"/>
+                                        <%@ include file="../common/highlight-review-trust.jsp" %>
                                     </div>
                                 </div>
                                 <div class="review-score" aria-label="总评 ${review.scoreOverall} 星">
@@ -395,5 +401,6 @@
 <script src="${ctx}/static/js/favorite.js?v=20261202" defer></script>
 <script src="${ctx}/static/js/review.js" defer></script>
 <script src="${ctx}/static/js/nutrition.js?v=m12" defer></script>
+<script src="${ctx}/static/js/highlight-combo.js?v=20261210" defer></script>
 </body>
 </html>

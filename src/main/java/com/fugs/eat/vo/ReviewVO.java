@@ -38,6 +38,11 @@ public class ReviewVO implements Serializable {
     private Integer replyCnt;
     private String createTime;
 
+    /** M16 评价可信度：分数 0~100、等级与展示文案。 */
+    private Integer trustScore;
+    private String trustLevel;
+    private String trustLabel;
+
     private Integer deleted;
     private Boolean canRestore;
 
@@ -217,6 +222,30 @@ public class ReviewVO implements Serializable {
 
     public void setCreateTime(String createTime) {
         this.createTime = createTime;
+    }
+
+    public Integer getTrustScore() {
+        return trustScore;
+    }
+
+    public void setTrustScore(Integer trustScore) {
+        this.trustScore = trustScore;
+    }
+
+    public String getTrustLevel() {
+        return trustLevel;
+    }
+
+    public void setTrustLevel(String trustLevel) {
+        this.trustLevel = trustLevel;
+    }
+
+    public String getTrustLabel() {
+        return trustLabel;
+    }
+
+    public void setTrustLabel(String trustLabel) {
+        this.trustLabel = trustLabel;
     }
 
     public Integer getDeleted() {

@@ -10,7 +10,8 @@
     <title>评价审核 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
-    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261208">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261213">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
 </head>
 <body class="admin-body">
 
@@ -25,7 +26,7 @@
                 <h1>评价审核</h1>
                 <p class="muted">共 ${page.total} 条，当前第 ${page.pageNum} / ${page.totalPages} 页。通过后才会展示并计分。</p>
             </div>
-            <div>
+            <div class="admin-topbar-actions">
                 <span class="muted"><c:out value="${sessionScope.loginUser.nickname}"/></span>
                 <a class="btn btn-ghost btn-sm" href="${ctx}/logout">退出</a>
             </div>
@@ -38,18 +39,20 @@
             <div class="alert alert-error"><c:out value="${error}"/></div>
         </c:if>
 
-        <nav class="audit-tabs" aria-label="审核状态">
-            <a class="<c:if test='${query.status == 0}'>active</c:if>" href="${ctx}/admin/reviews?status=0">待审核</a>
-            <a class="<c:if test='${query.status == 1}'>active</c:if>" href="${ctx}/admin/reviews?status=1">已通过</a>
-            <a class="<c:if test='${query.status == 2}'>active</c:if>" href="${ctx}/admin/reviews?status=2">未通过</a>
-        </nav>
-        <nav class="audit-tabs" aria-label="审核来源">
-            <a class="${empty query.source ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}">全部来源</a>
-            <a class="${query.source == 1 ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}&source=1">自动</a>
-            <a class="${query.source == 2 ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}&source=2">人工</a>
-            <a class="${query.source == 3 ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}&source=3">申诉</a>
-            <a class="${query.source == 4 ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}&source=4">抽检</a>
-        </nav>
+        <div class="audit-toolbar">
+            <nav class="audit-tabs" aria-label="审核状态">
+                <a class="<c:if test='${query.status == 0}'>active</c:if>" href="${ctx}/admin/reviews?status=0">待审核</a>
+                <a class="<c:if test='${query.status == 1}'>active</c:if>" href="${ctx}/admin/reviews?status=1">已通过</a>
+                <a class="<c:if test='${query.status == 2}'>active</c:if>" href="${ctx}/admin/reviews?status=2">未通过</a>
+            </nav>
+            <nav class="audit-tabs audit-tabs-source" aria-label="审核来源">
+                <a class="${empty query.source ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}">全部来源</a>
+                <a class="${query.source == 1 ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}&source=1">自动</a>
+                <a class="${query.source == 2 ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}&source=2">人工</a>
+                <a class="${query.source == 3 ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}&source=3">申诉</a>
+                <a class="${query.source == 4 ? 'active' : ''}" href="${ctx}/admin/reviews?status=${query.status}&source=4">抽检</a>
+            </nav>
+        </div>
         <p class="muted audit-hint">快捷键：A 通过当前第一条，R 聚焦驳回理由输入框。</p>
 
         <c:choose>
@@ -77,6 +80,8 @@
                                             · <c:out value="${item.moderationSourceDesc}"/>
                                         </c:if>
                                     </p>
+                                    <c:set var="trustReview" value="${item}"/>
+                                    <%@ include file="../portal/common/highlight-review-trust.jsp" %>
                                     <c:if test="${not empty item.moderationReason}">
                                         <p class="audit-meta muted">命中：<c:out value="${item.moderationReason}"/></p>
                                     </c:if>

@@ -11,8 +11,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${merchantPageTitle} · 商家工作台</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
-    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261208">
+    <link rel="stylesheet" href="${ctx}/static/css/admin.css?v=20261213">
     <link rel="stylesheet" href="${ctx}/static/css/merchant.css?v=20261208">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body class="merchant-body">

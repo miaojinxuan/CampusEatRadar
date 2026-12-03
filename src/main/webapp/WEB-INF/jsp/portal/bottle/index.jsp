@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>干饭漂流瓶 · 福工商干饭雷达</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/highlight.css?v=20261212">
     <script src="${pageContext.request.contextPath}/static/js/loading.js?v=20261202" defer></script>
 </head>
 <body>
@@ -70,6 +71,9 @@
         <p>每人每天可捞 3 个瓶子、换 5 次；每瓶最多 5 条回应；内容先审后发，举报满 3 次自动下线。</p>
     </section>
 
+    <c:set var="wishScope" value="portal"/>
+    <%@ include file="../common/highlight-wish-board.jsp" %>
+
     <div class="section-head bottle-list-head">
         <div>
             <h2>今天捞到的瓶子</h2>
@@ -126,5 +130,6 @@
 </footer>
 
 <script src="${ctx}/static/js/bottle.js?v=m15" defer></script>
+<script src="${ctx}/static/js/highlight-wish.js?v=20261210" defer></script>
 </body>
 </html>

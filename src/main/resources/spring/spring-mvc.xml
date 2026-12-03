@@ -71,6 +71,10 @@
             <mvc:exclude-mapping path="/static/**"/>
             <mvc:exclude-mapping path="/api/captcha"/>
             <mvc:exclude-mapping path="/api/health"/>
+            <!-- M16 亮点批次 A：食潮与组合榜公开只读；干饭日历需登录 -->
+            <mvc:exclude-mapping path="/api/highlight/food-pulse"/>
+            <mvc:exclude-mapping path="/api/highlight/combos"/>
+            <mvc:exclude-mapping path="/api/highlight/combos/**"/>
             <!-- M11 校外宝藏：列表/详情/查重公开，投稿与投票仍需登录 -->
             <mvc:exclude-mapping path="/spots"/>
             <mvc:exclude-mapping path="/spots/**"/>
