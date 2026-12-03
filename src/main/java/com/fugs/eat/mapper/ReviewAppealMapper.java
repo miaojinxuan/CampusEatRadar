@@ -6,6 +6,9 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
+/**
+ * 评价申诉表数据访问：创建、分页与状态流转。
+ */
 public interface ReviewAppealMapper {
 
     int insert(ReviewAppeal appeal);

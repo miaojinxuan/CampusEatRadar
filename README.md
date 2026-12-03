@@ -22,6 +22,7 @@
 - [系统架构](#系统架构)
 - [数据库设计](#数据库设计)
 - [快速开始](#快速开始)
+- [3 分钟演示](#3-分钟演示)
 - [配置说明](#配置说明)
 - [演示账号](#演示账号)
 - [项目结构](#项目结构)
@@ -88,9 +89,9 @@ CampusEatRadar 不是又一个食堂点评网站，而是一个**事前决策工
 
 ## 系统架构
 
-![系统体系结构图](./img/系统体系结构图.svg)
+![系统体系结构图](./img/architecture/系统体系结构图.svg)
 
-![系统功能结构图](./img/系统功能结构图.svg)
+![系统功能结构图](./img/architecture/系统功能结构图.svg)
 
 分层遵循 `Controller → Service → Mapper`，请求链路如下：
 
@@ -108,14 +109,14 @@ CampusEatRadar 不是又一个食堂点评网站，而是一个**事前决策工
 
 ## 数据库设计
 
-![ER图](./img/ER图.svg)
+![ER图](./img/er/ER图.svg)
 
 - 共 **30 张表**，核心链路：`canteen → stall → dish → review → review_reply`
 - 标签采用多态关联：`tag` + `tag_rel(target_type, target_id)`
 - 菜品角色复用标签表：`tag(scope=6)` 固定为主食 / 主菜 / 配菜 / 饮品，每道菜只挂一个
 - 建表与各模块迁移脚本见 [`sql/`](./sql)
 
-> 完整的字段说明与设计方案文档仅保存在本地，不随仓库分发。
+> 完整报告与废稿不入库，设计文档见 [`docs/design/`](./docs/design)。
 
 ---
 
@@ -130,18 +131,23 @@ CampusEatRadar 不是又一个食堂点评网站，而是一个**事前决策工
 | MySQL | 8.0 |
 | Tomcat | 9.x |
 
-### 1. 初始化数据库
+### 1. 初始化数据库（一条命令）
 
-按顺序执行：
+Windows：
 
-```bash
-mysql -u root -p --default-character-set=utf8mb4 < sql/01-schema.sql
-mysql -u root -p --default-character-set=utf8mb4 < sql/02-dict.sql
-mysql -u root -p --default-character-set=utf8mb4 < sql/03-demo.sql
-# 后续模块按编号依次执行 04 ~ 13（含菜品角色与一餐组合）
+```powershell
+.\scripts\init-db.ps1 -User root -Password 你的密码
 ```
 
-> 脚本内已包含 `USE campus_eat;`，无需手动建库。
+macOS / Linux：
+
+```bash
+bash scripts/init-db.sh root 你的密码
+```
+
+脚本会按 `01 → 13` 的顺序执行 `sql/` 下全部脚本，结束时打印表数量，**期望 30**。
+
+> `03-demo.sql` 只保留说明，真实演示数据在 `10-demo-seed.sql`；只需要核心功能时可执行到 `09-m15-auto-moderation.sql`，10 ~ 13 是演示数据与增量迁移。
 
 ### 2. 配置数据库连接
 
@@ -187,6 +193,19 @@ set CATALINA_OPTS=-Dupload.root=D:/data/campus-eat-upload
 
 ---
 
+## 3 分钟演示
+
+| 步骤 | 打开 / 操作 | 讲解点 |
+|---|---|---|
+| 1 | `README.md` 系统架构与数据库设计 | 先看体系结构、功能结构、E-R 与流程四类图 |
+| 2 | `img/architecture/系统体系结构图.svg` | 五层结构，事务只在 Service 层开启 |
+| 3 | `docs/design/` 与 `scripts/` | 设计文档可查，30 张表一条命令建完 |
+| 4 | 学生登录 → 摇一摇 → 评价 | 加权随机、一餐组合与自动审核三档分流 |
+| 5 | 管理员审核 → 举报处理 → 数据看板 | 行锁审核、驳回理由、申诉与导出 |
+| 6 | 档口登录 → 店铺资料 → 通知中心 | 商家只能看到本档口数据，审核后上线 |
+
+---
+
 ## 配置说明
 
 主要配置集中在 [`app.properties`](./src/main/resources/properties/app.properties)：
@@ -216,7 +235,7 @@ set CATALINA_OPTS=-Dupload.root=D:/data/campus-eat-upload
 | 学生 | `xiaoyu` | `123456` |
 | 档口（商家） | `stall1` | `123456` |
 
-> 演示账号分布在 `sql/02-dict.sql`、`sql/03-demo.sql`、`sql/06-m13-buddy.sql`；生产环境请立即修改密码。
+> 演示账号分布在 `sql/02-dict.sql`、`sql/06-m13-buddy.sql`、`sql/10-demo-seed.sql`；生产环境请立即修改密码。
 
 ### 邀请码（管理员 / 商家入驻）
 
@@ -236,9 +255,24 @@ set CATALINA_OPTS=-Dupload.root=D:/data/campus-eat-upload
 
 ```text
 CampusEatRadar
-├── design/                   # 部署方案（临时公网访问）
-├── docs/                     # 设计与研究报告（仅本地，不入库）
-├── img/                      # 架构图、ER 图、流程图（SVG）
+├── .editorconfig             # 统一编码、换行与缩进
+├── LICENSE                   # MIT
+├── CHANGELOG.md              # 按模块记录变更
+├── scripts/                  # 一条命令初始化数据库
+│   ├── init-db.ps1
+│   └── init-db.sh
+├── docs/                     # 设计文档（报告、备份、废稿不入库）
+│   ├── design/               # 设计方案 md
+│   ├── ui-style-gallery/     # UI 样式参考
+│   ├── 报告/                 # 课程报告（本地）
+│   ├── 备份/                 # 报告备份（本地）
+│   └── 废稿/                 # 历史废稿（本地）
+├── img/                      # 按论文图号分类
+│   ├── architecture/         # 体系结构与功能结构
+│   ├── structure/            # 学生 / 管理员 / 档口功能结构
+│   ├── flow/                 # 流程图
+│   ├── entity/               # 实体属性图
+│   └── er/                   # E-R 图
 ├── sql/                      # 建表与各模块迁移脚本
 ├── src/main/java/com/fugs/eat
 │   ├── algorithm/            # 评分、榜单、分发、画像算法
@@ -347,4 +381,4 @@ mvn test
 
 本项目基于 [MIT License](https://opensource.org/licenses/MIT) 开源，仅用于学习与课程实践。
 
-> 仓库只保存源码、SQL 与配置文件；构建产物（`target/`）、日志、上传文件、IDE 配置、设计文档与课程报告均不纳入版本管理。
+> 仓库保存源码、SQL、配置与 `docs/design/` 设计文档；构建产物（`target/`）、日志、上传文件、IDE 配置、课程报告与废稿不纳入版本管理。

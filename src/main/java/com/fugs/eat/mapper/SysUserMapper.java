@@ -6,6 +6,9 @@ import org.apache.ibatis.annotations.Param;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * 用户表数据访问：登录、失败计数、信用分与食堂归属。
+ */
 public interface SysUserMapper {
 
     SysUser selectByUsername(@Param("username") String username);

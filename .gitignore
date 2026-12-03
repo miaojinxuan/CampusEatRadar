@@ -29,7 +29,9 @@ src/main/resources/properties/jdbc.properties
 .DS_Store
 Thumbs.db
 
-# 课程报告与设计素材：仓库只存放代码，设计方案/报告不入库
+# 课程报告与设计素材：报告 docx 与废稿不入库，设计 md 入库
 *.doc
 *.docx
-docs/
+docs/报告/
+docs/备份/
+docs/废稿/

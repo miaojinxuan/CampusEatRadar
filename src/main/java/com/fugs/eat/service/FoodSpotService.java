@@ -7,6 +7,9 @@ import com.fugs.eat.vo.SpotVO;
 
 import java.util.List;
 
+/**
+ * 校外宝藏前台服务接口：投稿、搜索、列表与投票。
+ */
 public interface FoodSpotService {
 
     Long submit(SpotSubmitDTO dto, LoginUserVO user);

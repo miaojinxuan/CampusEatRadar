@@ -6,6 +6,9 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
+/**
+ * 宝藏查重单元测试：NFKC 归一化 + SHA-256 摘要。
+ */
 public class M11SpotDedupTest {
 
     @Test

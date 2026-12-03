@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>福工商干饭雷达 · 网站风格参考板</title>
+    <style>
+        :root {
+            --bg: #f4f0ea;
+            --card: #ffffff;
+            --ink: #1d1d1f;
+            --muted: #6f6a63;
+            --line: #e4ddd3;
+            --accent: #e85d2a;
+            --accent-soft: #fff0e8;
+            --blue: #2f6fed;
+            --radius: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(circle at 8% 0, #ffe7d8 0, transparent 30%),
+                radial-gradient(circle at 92% 4%, #e7efff 0, transparent 28%),
+                var(--bg);
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+            line-height: 1.65;
+        }
+
+        a {
+            color: var(--blue);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .wrap {
+            width: min(1240px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 48px 0 80px;
+        }
+
+        .hero {
+            padding: 26px 0 34px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            color: var(--accent);
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: clamp(32px, 5vw, 54px);
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+        }
+
+        .lead {
+            max-width: 780px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 17px;
+        }
+
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.7);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .pill strong {
+            color: var(--ink);
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .section {
+            margin-top: 42px;
+        }
+
+        .selected {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 22px;
+            padding: 16px 20px;
+            border: 1px solid #f2b49b;
+            border-radius: 16px;
+            background: var(--accent-soft);
+            color: #5b3a2a;
+            font-size: 14px;
+        }
+
+        .selected .tag {
+            flex: none;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 18px;
+        }
+
+        .section-head p {
+            margin: 0;
+            max-width: 620px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .recommend-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .recommend {
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.78);
+        }
+
+        .recommend.primary {
+            border-color: #f2b49b;
+            background: var(--accent-soft);
+        }
+
+        .recommend .tag {
+            display: inline-block;
+            margin-bottom: 10px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--ink);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+
+        .recommend.primary .tag {
+            background: var(--accent);
+        }
+
+        .recommend p {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .style-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .style-card {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--card);
+            box-shadow: 0 14px 40px rgba(78, 57, 38, 0.08);
+        }
+
+        .shot {
+            background: #101010;
+        }
+
+        .shot img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .shot-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            background: #101010;
+        }
+
+        .shot-pair img {
+            display: block;
+            width: 100%;
+            height: 430px;
+            object-fit: contain;
+            background: #0b0b0b;
+        }
+
+        .card-body {
+            padding: 22px 24px 26px;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .index {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            color: var(--accent);
+        }
+
+        .stars {
+            font-size: 12px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .project {
+            margin: 0 0 10px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .desc {
+            margin: 0 0 14px;
+            color: #444;
+            font-size: 14px;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 14px;
+        }
+
+        .chip {
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #f4f1ec;
+            color: #5d574f;
+            font-size: 12px;
+        }
+
+        .fit,
+        .warn {
+            margin: 0 0 8px;
+            font-size: 13px;
+        }
+
+        .fit b {
+            color: #2f6a3d;
+        }
+
+        .warn b {
+            color: #a34a20;
+        }
+
+        .palette {
+            display: flex;
+            gap: 6px;
+            margin: 14px 0;
+        }
+
+        .swatch {
+            width: 28px;
+            height: 28px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+        }
+
+        .links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: #fff;
+        }
+
+        table {
+            width: 100%;
+            min-width: 760px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            padding: 13px 14px;
+            border-bottom: 1px solid #eee8df;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #faf7f2;
+            font-size: 12px;
+            letter-spacing: 0.04em;
+            color: var(--muted);
+        }
+
+        tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .note {
+            margin-top: 16px;
+            padding: 18px 20px;
+            border-left: 4px solid var(--accent);
+            border-radius: 0 14px 14px 0;
+            background: #fff8f3;
+            color: #5b4a3e;
+            font-size: 14px;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .step {
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #fff;
+        }
+
+        .step strong {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--accent);
+            font-size: 13px;
+            letter-spacing: 0.08em;
+        }
+
+        .step p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        footer {
+            margin-top: 48px;
+            padding-top: 22px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .recommend-grid,
+            .steps {
+                grid-template-columns: 1fr;
+            }
+
+            .style-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-head {
+                display: block;
+            }
+
+            .section-head p {
+                margin-top: 8px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .wrap {
+                width: min(100% - 24px, 1240px);
+                padding-top: 28px;
+            }
+
+            .shot-pair img {
+                height: 300px;
+            }
+
+            .card-body {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+
+    <header class="hero">
+        <p class="eyebrow">UI STYLE BOARD · CAMPUS EAT RADAR</p>
+        <h1>先定风格，再写页面</h1>
+        <p class="lead">
+            下面 6 个方向都来自 GitHub 上的真实开源项目，截图取自项目 README 或官方预览图。
+            重点不是照抄，而是选一套适合“校园干饭 + 评价 + 摇一摇”的视觉语气。
+        </p>
+        <div class="hero-meta">
+            <span class="pill"><strong>6</strong> 个真实项目</span>
+            <span class="pill"><strong>7</strong> 张页面截图</span>
+            <span class="pill">学生端 + 后台分开选</span>
+            <span class="pill">JSP / Bootstrap 可实现</span>
+        </div>
+    </header>
+
+    <div class="selected">
+        <span class="tag">已选方案</span>
+        <span><strong>学生端 04 暖色美食 · 后台 02 清新圆润</strong>　已落成 <code>app.css</code> + <code>admin.css</code>，首页已切换为这套风格。</span>
+    </div>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">QUICK PICK</p>
+                <h2>先看结论</h2>
+            </div>
+            <p>如果不想逐张看，这三个组合最稳。推荐程度从上到下。</p>
+        </div>
+
+        <div class="recommend-grid">
+            <div class="recommend primary">
+                <span class="tag">推荐组合</span>
+                <h3>04 暖色美食 + 01 专业后台</h3>
+                <p>学生端用米色/棕色、食物大图、圆角卡片；后台用蓝白、侧栏、表格。食欲和效率分开，答辩时也好讲。</p>
+            </div>
+            <div class="recommend">
+                <span class="tag">一套贯穿</span>
+                <h3>02 Soybean 清新圆润</h3>
+                <p>前后台同一套浅色 + 渐变 + 圆角语言，年轻、统一；但 17 个 JSP 要控制渐变的使用量，否则容易像模板。</p>
+            </div>
+            <div class="recommend">
+                <span class="tag">移动优先</span>
+                <h3>06 移动商城 + 01 后台</h3>
+                <p>学生端按手机优先设计，底部导航 + 卡片；后台仍然用成熟的中后台布局。适合答辩现场拿手机演示。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">STYLE OPTIONS</p>
+                <h2>6 个方向</h2>
+            </div>
+            <p>每张卡片都标了 star 数、适合的部分和风险，方便直接排除。</p>
+        </div>
+
+        <div class="style-grid">
+
+            <article class="style-card">
+                <div class="shot">
+                    <img src="images/thumbs/ant-pro-1.jpg" alt="Ant Design Pro 后台预览">
+                </div>
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="index">01 · 专业后台</span>
+                        <span class="stars">★ 38,994</span>
+                    </div>
+                    <h3>Ant Design Pro</h3>
+                    <p class="project">ant-design/ant-design-pro · 蓝白、卡片 KPI、侧边导航</p>
+                    <p class="desc">标准的中后台语言：浅灰背景、白色卡片、蓝色主操作、四块 KPI、图表和表格。信息密度适中，老师一眼能看懂。</p>
+                    <div class="chips">
+                        <span class="chip">蓝白</span>
+                        <span class="chip">卡片 KPI</span>
+                        <span class="chip">侧栏</span>
+                        <span class="chip">低风险</span>
+                    </div>
+                    <div class="palette">
+                        <span class="swatch" style="background:#1677ff"></span>
+                        <span class="swatch" style="background:#f5f5f5"></span>
+                        <span class="swatch" style="background:#ffffff"></span>
+                        <span class="swatch" style="background:#1f1f1f"></span>
+                    </div>
+                    <p class="fit"><b>适合：</b>后台 Dashboard、审核队列、菜品/用户管理。</p>
+                    <p class="warn"><b>注意：</b>学生端直接用它容易像“企业系统”，缺食欲。</p>
+                    <div class="links">
+                        <a href="https://github.com/ant-design/ant-design-pro" target="_blank" rel="noreferrer">GitHub</a>
+                        <a href="https://pro.ant.design" target="_blank" rel="noreferrer">在线预览</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="style-card">
+                <div class="shot">
+                    <img src="images/thumbs/soybean-1.jpg" alt="Soybean Admin 后台预览">
+                </div>
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="index">02 · 清新圆润</span>
+                        <span class="stars">★ 15,381</span>
+                    </div>
+                    <h3>Soybean Admin</h3>
+                    <p class="project">soybeanjs/soybean-admin · 浅色、渐变 KPI、圆角卡片</p>
+                    <p class="desc">比 Ant Pro 更年轻：浅色侧栏、彩色渐变数据卡、圆角图表和插画。单个页面看很讨喜，适合“校园产品”的气质。</p>
+                    <div class="chips">
+                        <span class="chip">浅色</span>
+                        <span class="chip">渐变</span>
+                        <span class="chip">大圆角</span>
+                        <span class="chip">年轻</span>
+                    </div>
+                    <div class="palette">
+                        <span class="swatch" style="background:#6366f1"></span>
+                        <span class="swatch" style="background:#ec4899"></span>
+                        <span class="swatch" style="background:#f59e0b"></span>
+                        <span class="swatch" style="background:#f8fafc"></span>
+                    </div>
+                    <p class="fit"><b>适合：</b>想让学生端和后台看起来是同一个产品。</p>
+                    <p class="warn"><b>注意：</b>渐变用多了会盖过菜品图片；表格页要降饱和。</p>
+                    <div class="links">
+                        <a href="https://github.com/soybeanjs/soybean-admin" target="_blank" rel="noreferrer">GitHub</a>
+                        <a href="https://soybeanjs.cn" target="_blank" rel="noreferrer">在线预览</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="style-card">
+                <div class="shot">
+                    <img src="images/thumbs/shadcn.jpg" alt="shadcn/ui 深色 Dashboard 示例">
+                </div>
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="index">03 · 极简黑白</span>
+                        <span class="stars">★ 129,279</span>
+                    </div>
+                    <h3>shadcn/ui 风格</h3>
+                    <p class="project">shadcn-ui/ui · 近黑背景、细边框、低饱和、强排版</p>
+                    <p class="desc">高级、克制、像现代 SaaS。适合展示“数据感”和“设计感”，但深色背景对食物照片不友好，容易显得冷。</p>
+                    <div class="chips">
+                        <span class="chip">深色</span>
+                        <span class="chip">极简</span>
+                        <span class="chip">细边框</span>
+                        <span class="chip">高对比</span>
+                    </div>
+                    <div class="palette">
+                        <span class="swatch" style="background:#09090b"></span>
+                        <span class="swatch" style="background:#18181b"></span>
+                        <span class="swatch" style="background:#a1a1aa"></span>
+                        <span class="swatch" style="background:#fafafa"></span>
+                    </div>
+                    <p class="fit"><b>适合：</b>后台的“深色模式”，或统计大屏。</p>
+                    <p class="warn"><b>注意：</b>不建议作为学生端主风格；会压住食物的暖色。</p>
+                    <div class="links">
+                        <a href="https://github.com/shadcn-ui/ui" target="_blank" rel="noreferrer">GitHub</a>
+                        <a href="https://ui.shadcn.com" target="_blank" rel="noreferrer">官网</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="style-card">
+                <div class="shot">
+                    <img src="images/thumbs/tandoor-preview.jpg" alt="Tandoor Recipes 三端预览">
+                </div>
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="index">04 · 暖色美食</span>
+                        <span class="stars">★ 8,754</span>
+                    </div>
+                    <h3>Tandoor Recipes</h3>
+                    <p class="project">TandoorRecipes/recipes · 米色/棕色、食物大图、三端响应式</p>
+                    <p class="desc">最贴近“干饭”的一组：暖米色背景、棕色文字、食物照片占主角，桌面/平板/手机同一套内容。没有花哨渐变，耐看。</p>
+                    <div class="chips">
+                        <span class="chip">米色</span>
+                        <span class="chip">食物大图</span>
+                        <span class="chip">响应式</span>
+                        <span class="chip">耐看</span>
+                    </div>
+                    <div class="palette">
+                        <span class="swatch" style="background:#d4a373"></span>
+                        <span class="swatch" style="background:#fefae0"></span>
+                        <span class="swatch" style="background:#7f5539"></span>
+                        <span class="swatch" style="background:#ffffff"></span>
+                    </div>
+                    <p class="fit"><b>适合：</b>学生端首页、菜品列表、菜品详情、评价页。</p>
+                    <p class="warn"><b>注意：</b>需要真实菜品图；没有图时要准备统一插画占位。</p>
+                    <div class="links">
+                        <a href="https://github.com/TandoorRecipes/recipes" target="_blank" rel="noreferrer">GitHub</a>
+                        <a href="https://docs.tandoor.dev" target="_blank" rel="noreferrer">项目文档</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="style-card">
+                <div class="shot">
+                    <img src="images/thumbs/mall-admin.jpg" alt="mall 电商后台商品列表">
+                </div>
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="index">05 · 国内电商后台</span>
+                        <span class="stars">★ 85,090</span>
+                    </div>
+                    <h3>mall 后台</h3>
+                    <p class="project">macrozheng/mall · 深色侧栏、密集表格、蓝色主按钮</p>
+                    <p class="desc">国内电商后台的典型样子：左侧深色菜单、顶部筛选、表格里塞满状态和操作。功能感强，但视觉密度高。</p>
+                    <div class="chips">
+                        <span class="chip">深色侧栏</span>
+                        <span class="chip">密集表格</span>
+                        <span class="chip">功能感</span>
+                        <span class="chip">成熟</span>
+                    </div>
+                    <div class="palette">
+                        <span class="swatch" style="background:#1890ff"></span>
+                        <span class="swatch" style="background:#001529"></span>
+                        <span class="swatch" style="background:#f0f2f5"></span>
+                        <span class="swatch" style="background:#ff4d4f"></span>
+                    </div>
+                    <p class="fit"><b>适合：</b>菜品管理、审核列表的表格参考。</p>
+                    <p class="warn"><b>注意：</b>整站照搬会显得“老后台”；课设只需要借它的表格和筛选，不要借密度。</p>
+                    <div class="links">
+                        <a href="https://github.com/macrozheng/mall" target="_blank" rel="noreferrer">GitHub</a>
+                        <a href="https://www.macrozheng.com/admin/" target="_blank" rel="noreferrer">在线预览</a>
+                    </div>
+                </div>
+            </article>
+
+            <article class="style-card">
+                <div class="shot-pair">
+                    <img src="images/thumbs/newbee-home.jpg" alt="newbee-mall 移动端首页">
+                    <img src="images/thumbs/mall-app.jpg" alt="mall App 端多页截图">
+                </div>
+                <div class="card-body">
+                    <div class="card-top">
+                        <span class="index">06 · 移动商城</span>
+                        <span class="stars">★ 1,602 / 移动端参考</span>
+                    </div>
+                    <h3>newbee-mall-vue-app + mall App</h3>
+                    <p class="project">移动端首页 / 商品卡 / 底部导航 / 多页流程</p>
+                    <p class="desc">手机上的电商语言：顶部搜索、图标入口、双列商品卡、底部 Tab。newbee 的 star 不高，但页面完整，适合借“移动端信息结构”；组件规范可再参考 Vant（24,428 stars）。</p>
+                    <div class="chips">
+                        <span class="chip">移动优先</span>
+                        <span class="chip">底部导航</span>
+                        <span class="chip">双列卡片</span>
+                        <span class="chip">青绿色</span>
+                    </div>
+                    <div class="palette">
+                        <span class="swatch" style="background:#00b4a0"></span>
+                        <span class="swatch" style="background:#ffffff"></span>
+                        <span class="swatch" style="background:#f5f5f5"></span>
+                        <span class="swatch" style="background:#ff6b6b"></span>
+                    </div>
+                    <p class="fit"><b>适合：</b>学生端手机页面、摇一摇结果卡、个人中心。</p>
+                    <p class="warn"><b>注意：</b>电商的“促销感”要收住；干饭雷达更需要评价和口碑，不是满减。</p>
+                    <div class="links">
+                        <a href="https://github.com/newbee-ltd/newbee-mall-vue-app" target="_blank" rel="noreferrer">newbee GitHub</a>
+                        <a href="https://github.com/macrozheng/mall" target="_blank" rel="noreferrer">mall GitHub</a>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">COMPARE</p>
+                <h2>横向对比</h2>
+            </div>
+            <p>用“主色、圆角、信息密度、实现难度”四个维度快速排除。</p>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>方向</th>
+                    <th>主色</th>
+                    <th>圆角/阴影</th>
+                    <th>信息密度</th>
+                    <th>最适合</th>
+                    <th>实现难度</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>01 Ant Design Pro</td>
+                    <td>蓝 #1677ff + 浅灰</td>
+                    <td>小圆角、轻阴影</td>
+                    <td>中</td>
+                    <td>后台</td>
+                    <td>低（Bootstrap 可仿）</td>
+                </tr>
+                <tr>
+                    <td>02 Soybean Admin</td>
+                    <td>紫/粉/蓝/橙渐变</td>
+                    <td>大圆角、柔和阴影</td>
+                    <td>中低</td>
+                    <td>全站统一</td>
+                    <td>中（渐变要克制）</td>
+                </tr>
+                <tr>
+                    <td>03 shadcn/ui</td>
+                    <td>近黑 + 白 + 灰</td>
+                    <td>细边框、几乎没有阴影</td>
+                    <td>中</td>
+                    <td>后台深色/大屏</td>
+                    <td>中（排版要求高）</td>
+                </tr>
+                <tr>
+                    <td>04 Tandoor</td>
+                    <td>米色 + 棕 + 食物图</td>
+                    <td>中等圆角、自然阴影</td>
+                    <td>低</td>
+                    <td>学生端</td>
+                    <td>低（最贴合 JSP）</td>
+                </tr>
+                <tr>
+                    <td>05 mall 后台</td>
+                    <td>深蓝侧栏 + 蓝按钮</td>
+                    <td>小圆角、无阴影</td>
+                    <td>高</td>
+                    <td>表格/审核</td>
+                    <td>低（但容易显旧）</td>
+                </tr>
+                <tr>
+                    <td>06 移动商城</td>
+                    <td>青绿 + 白</td>
+                    <td>小圆角、卡片</td>
+                    <td>中高</td>
+                    <td>学生端手机</td>
+                    <td>低（Bootstrap 栅格）</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note">
+            课设建议：<strong>学生端选 04，后台选 01。</strong>
+            这样“干饭”的暖色和“管理”的冷静分开，JSP + Bootstrap 也最容易落地；
+            如果更想要一套视觉贯穿，再考虑 02。
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">NEXT</p>
+                <h2>你确定后，我怎么落地</h2>
+            </div>
+            <p>不需要现在就定到像素级，先选“主风格 + 后台风格”两组即可。</p>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <strong>STEP 01</strong>
+                <p>你告诉我：学生端选 01–06 里的哪个，后台选哪个。也可以说“04 + 01 但主色换成橙色”。</p>
+            </div>
+            <div class="step">
+                <strong>STEP 02</strong>
+                <p>我把选择落成 `app.css` 的 CSS 变量：主色、背景、卡片、圆角、阴影、字号、间距。</p>
+            </div>
+            <div class="step">
+                <strong>STEP 03</strong>
+                <p>先改首页、菜品列表、登录页 3 个页面给你看；确认后再铺到全部 17 个 JSP。</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        截图来源：各项目 GitHub README / 官方预览图，版权归原项目所有，仅用于风格参考。
+        截图可能来自不同版本，请把它当作“语气参考”，不要逐像素照搬。
+    </footer>
+
+</div>
+</body>
+</html>
