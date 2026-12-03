@@ -2,8 +2,8 @@ package com.fugs.eat.service;
 
 import com.fugs.eat.vo.LoginUserVO;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 七天免登录：HMAC 签名 Cookie，不建表、不落库。

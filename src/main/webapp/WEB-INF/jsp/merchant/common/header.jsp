@@ -1,6 +1,6 @@
 <%-- 商家工作台公共头部：独立侧边栏 + 顶栏，不复用消费者导航。 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="merchantPageTitle" value="${empty pageTitle ? '商家工作台' : pageTitle}"/>
 <c:set var="merchantActive" value="${empty active ? '' : active}"/>

@@ -1,7 +1,7 @@
 <%-- 菜品编辑 + 列表的共用内容：管理员与商家工作台复用，通过 dishBase 区分路由前缀。 --%>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="dishBase" value="${empty dishBase ? '/admin' : dishBase}"/>
 

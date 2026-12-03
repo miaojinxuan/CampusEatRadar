@@ -1,6 +1,6 @@
 package com.fugs.eat.util;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 取客户端 IP。只有确实在反向代理后面时才应信任 X-Forwarded-For。

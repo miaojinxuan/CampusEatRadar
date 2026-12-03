@@ -3,11 +3,11 @@
 > 面向校园的「干饭决策」系统：把"今天吃什么"从站在食堂门口的五分钟犹豫，压缩到十秒内的一个决定。
 
 <p>
-  <img alt="Java" src="https://img.shields.io/badge/Java-8-007396?logo=openjdk&logoColor=white">
-  <img alt="Spring" src="https://img.shields.io/badge/Spring-5.3.39-6DB33F?logo=spring&logoColor=white">
+  <img alt="Java" src="https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white">
+  <img alt="Spring" src="https://img.shields.io/badge/Spring-6.1-6DB33F?logo=spring&logoColor=white">
   <img alt="MyBatis" src="https://img.shields.io/badge/MyBatis-3.5.16-000000">
   <img alt="MySQL" src="https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white">
-  <img alt="Tomcat" src="https://img.shields.io/badge/Tomcat-9-F8DC75?logo=apachetomcat&logoColor=black">
+  <img alt="Tomcat" src="https://img.shields.io/badge/Tomcat-11-F8DC75?logo=apachetomcat&logoColor=black">
   <img alt="Maven" src="https://img.shields.io/badge/Maven-3.9-C71A36?logo=apachemaven&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-blue">
 </p>
@@ -75,13 +75,15 @@ CampusEatRadar 不是又一个食堂点评网站，而是一个**事前决策工
 
 | 层次 | 选型 |
 |---|---|
-| 表示层 | JSP + JSTL + 原生 JavaScript（外置，遵守 CSP） |
-| 控制层 | Spring MVC 5.3.39 |
+| 表示层 | JSP + Jakarta JSTL + 原生 JavaScript（外置，遵守 CSP） |
+| 控制层 | Spring MVC 6.1.21 |
 | 持久层 | MyBatis 3.5.16 + PageHelper 5.3.3 |
 | 数据库 | MySQL 8.0 + Druid 连接池 |
 | 安全 | 图形验证码（内存态）、7 天免登录（签名 Cookie）、BCrypt、拦截器鉴权、二次认证 |
-| 构建/部署 | Maven（war 包）+ Tomcat 9 |
+| 构建/部署 | Maven（war 包）+ Tomcat 11 |
 | 其他 | EasyExcel 导出、Logback 日志 |
+
+> Spring 6.1 基于 Jakarta EE，Servlet / JSP / JSTL 使用 `jakarta.*` 命名空间，需部署在 Tomcat 10.1+ 或 11。
 
 > 有意不引入 Spring Boot 与 Spring Security 全家桶：课程项目需要显式理解 Spring MVC 的装配、拦截器链路与事务边界。
 
@@ -126,10 +128,10 @@ CampusEatRadar 不是又一个食堂点评网站，而是一个**事前决策工
 
 | 依赖 | 版本 |
 |---|---|
-| JDK | 8+（实测 JDK 21 运行 Tomcat 9 正常） |
+| JDK | 21（LTS；Spring 6.1 最低要求 Java 17） |
 | Maven | 3.6+ |
 | MySQL | 8.0 |
-| Tomcat | 9.x |
+| Tomcat | 11.x |
 
 ### 1. 初始化数据库（一条命令）
 
